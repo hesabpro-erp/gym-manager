@@ -1,0 +1,12 @@
+{
+  "name": "gym-manager",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Gym Manager — Arabic RTL gym system: members, plans, subscriptions, attendance, classes, payments",
+  "engines": { "node": ">=22.5.0" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  }
+}

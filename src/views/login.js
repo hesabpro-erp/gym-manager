@@ -1,0 +1,38 @@
+import { doc, esc, I } from './layout.js';
+import { num, money } from '../format.js';
+
+export function loginPage({ kpis, error = '', next = '' }) {
+  const body = `<div class="auth-wrap">
+  <div class="auth-side">
+    <div>
+      <div class="brand" style="color:#fff;font-size:24px">جيم مانجر</div>
+      <h2 style="font-size:30px;line-height:1.5;margin:26px 0 12px">ابدأ رحلتك واحنا معاك</h2>
+      <p style="color:#d9e8bd;line-height:2;margin:0 0 26px">عضويات، اشتراكات، حضور، حصص، ومدفوعات — كله في مكان واحد.</p>
+      <div class="stat-line" style="border-color:#5b8c1a;color:#fff"><b>${num(kpis.members)}</b><span style="color:#e4efd1">عضو في الجيم</span></div>
+      <div class="stat-line" style="border-color:#5b8c1a;color:#fff"><b>${num(kpis.todayAttendance)}</b><span style="color:#e4efd1">حضور النهاردة</span></div>
+      <div class="stat-line" style="border-color:#5b8c1a;color:#fff"><b>${money(kpis.revenueMonth)}</b><span style="color:#e4efd1">إيراد الشهر</span></div>
+    </div>
+  </div>
+  <div class="auth-main">
+    <div class="auth-card">
+      <h1 style="font-size:26px;margin:0 0 6px">تسجيل الدخول</h1>
+      <p style="color:var(--muted);margin:0 0 22px">ادخل ببيانات حسابك في جيم مانجر</p>
+      ${error ? `<div class="alert alert-error">${esc(error)}</div>` : ''}
+      <form method="post" action="/login">
+        <input type="hidden" name="next" value="${esc(next)}" />
+        <div class="field"><label>البريد الإلكتروني</label><input name="email" type="email" dir="ltr" required placeholder="admin@gymmanager.app" /></div>
+        <div class="field"><label>كلمة المرور</label><input name="password" type="password" required placeholder="••••••••" /></div>
+        <button class="btn btn-block" type="submit">دخول</button>
+      </form>
+      <div class="demo-accounts">
+        <div class="cell-muted" style="font-size:13px;margin-bottom:8px">حسابات تجريبية للعرض</div>
+        <a class="demo-btn" href="/login/demo/admin">${I.user}<span>مدير الجيم</span></a>
+        <a class="demo-btn" href="/login/demo/staff">${I.dumbbell}<span>مدرب</span></a>
+        <a class="demo-btn" href="/login/demo/member">${I.qr}<span>عضو</span></a>
+      </div>
+      <p style="margin:18px 0 0;font-size:13px;color:var(--muted)"><a href="/" style="color:#4d7c0f">العودة للرئيسية</a></p>
+    </div>
+  </div>
+</div>`;
+  return doc({ title: 'تسجيل الدخول · جيم مانجر', description: 'دخول إلى نظام جيم مانجر', body });
+}
