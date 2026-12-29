@@ -1,4 +1,5 @@
 import { adminShell, esc, I, flashBlock } from './layout.js';
+import { isEn } from '../i18n.js';
 import { money, num, cur, arDate, arShortDate, arDateTime, clockOf } from '../format.js';
 
 // Numbers, money and ranges are isolated so bidi cannot move separators or the
@@ -173,7 +174,7 @@ export function plansPage({ user, plans, flash }) {
         <div class="card-head"><h3>${esc(p.name)}</h3><span class="chip">${tagHtml}</span></div>
         <div class="plan-price"><span class="pv">${nz(num(p.price))}</span><span class="pc">${cur()}</span><span class="sep">/</span><span class="pv">${nz(num(p.months))}</span><span class="per">${per}</span></div>
         <p class="cell-muted" style="line-height:1.9;margin:6px 0 12px">${esc(p.features)}</p>
-        <div class="plan-foot"><span>${nz(num(p.members))} ${p.members === 1 ? 'عضو' : 'أعضاء'}</span>${amt(p.price * p.members)}</div>
+        <div class="plan-foot"><span>${nz(num(p.members))} ${isEn() ? (p.members === 1 ? 'member' : 'members') : 'عضو'}</span>${amt(p.price * p.members)}</div>
       </div>`;
       })
       .join('')}
