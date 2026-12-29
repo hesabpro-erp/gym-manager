@@ -17,6 +17,7 @@ const nf2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFr
 const months = () => (isEn() ? MONTHS_EN : MONTHS_AR);
 const days = () => (isEn() ? DAYS_EN : DAYS_AR);
 const currency = () => (isEn() ? 'EGP' : 'ج.م');
+export const cur = currency;
 
 export function money(value, cur) {
   return `${nf.format(Number(value || 0))} ${cur || currency()}`;

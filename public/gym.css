@@ -165,11 +165,56 @@ table.data th {
   letter-spacing: -0.4px;
 }
 
-.plan-price span {
+.plan-price .pv {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--green);
+}
+
+.plan-price .pc {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--green);
+  letter-spacing: 0.08em;
+  margin-inline-start: 5px;
+}
+
+.plan-price .sep {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-inline: 4px;
+}
+
+.plan-price .per {
   font-size: 13px;
   font-weight: 600;
   color: var(--muted);
-  margin-inline-start: 4px;
+  margin-inline-start: 3px;
+}
+
+.nz {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.amt {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.amt .pv {
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+}
+
+.amt .pc {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.08em;
 }
 
 .plan-foot {

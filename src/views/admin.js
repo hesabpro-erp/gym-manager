@@ -1,5 +1,10 @@
 import { adminShell, esc, I, flashBlock } from './layout.js';
-import { money, num, arDate, arShortDate, arDateTime, clockOf } from '../format.js';
+import { money, num, cur, arDate, arShortDate, arDateTime, clockOf } from '../format.js';
+
+// Numbers, money and ranges are isolated so bidi cannot move separators or the
+// currency run. Never put Arabic words inside these spans.
+const nz = (v) => `<span class="nz">${v}</span>`;
+const amt = (v) => `<span class="amt"><span class="pv">${num(v)}</span><span class="pc">${cur()}</span></span>`;
 
 function kpi(label, value, hint = '', tone = '') {
   return `<div class="kpi"><div class="l">${esc(label)}</div><div class="num ${tone}">${value}</div><div class="h">${esc(hint)}</div></div>`;
@@ -153,17 +158,24 @@ export function membersPage({ user, members, statuses, plans, status = '', flash
 }
 
 export function plansPage({ user, plans, flash }) {
+  const baseline = (plans.find((p) => p.months === 1) || {}).price || null;
+  // Savings are computed from this card's own price against the monthly plan,
+  // never taken from the seeded label.
+  const savePct = (p) => (baseline && p.months > 1 ? Math.round((1 - p.price / p.months / baseline) * 100) : null);
   const body = `${flashBlock(flash)}
   <div class="plan-grid">
     ${plans
-      .map(
-        (p) => `<div class="card plan-card">
-        <div class="card-head"><h3>${esc(p.name)}</h3><span class="chip">${esc(p.tag)}</span></div>
-        <div class="plan-price">${money(p.price)}<span>/${p.months === 1 ? 'شهر' : `${num(p.months)} شهور`}</span></div>
+      .map((p) => {
+        const sv = savePct(p);
+        const per = p.months === 1 ? 'شهر' : 'شهور';
+        const tagHtml = /^توفير/.test(p.tag) && sv !== null ? `توفير ${nz(`${sv}%`)}` : esc(p.tag);
+        return `<div class="card plan-card">
+        <div class="card-head"><h3>${esc(p.name)}</h3><span class="chip">${tagHtml}</span></div>
+        <div class="plan-price"><span class="pv">${nz(num(p.price))}</span><span class="pc">${cur()}</span><span class="sep">/</span><span class="pv">${nz(num(p.months))}</span><span class="per">${per}</span></div>
         <p class="cell-muted" style="line-height:1.9;margin:6px 0 12px">${esc(p.features)}</p>
-        <div class="plan-foot"><span>${num(p.members)} عضو</span><span>${money(p.price * p.members)}</span></div>
-      </div>`
-      )
+        <div class="plan-foot"><span>${nz(num(p.members))} ${p.members === 1 ? 'عضو' : 'أعضاء'}</span>${amt(p.price * p.members)}</div>
+      </div>`;
+      })
       .join('')}
   </div>`;
   return adminShell({ user, active: '/app/plans', title: 'خطط العضوية', subtitle: 'باقات العضوية وأسعارها', body });
