@@ -62,10 +62,10 @@ export function brandLockup({ size = 30, tone = 'dark', href = '/', sub = '' } =
 
 export function langSwitch({ tone = 'dark', compact = false } = {}) {
   const lang = getLang();
+  const other = lang === 'en' ? 'ar' : 'en';
+  const label = lang === 'en' ? 'العربية' : 'EN';
   return `<div class="lang-switch${tone === 'light' ? ' on-dark' : ''}${compact ? ' compact' : ''}" role="group" aria-label="Language">
-    <a class="lang-opt${lang === 'en' ? ' on' : ''}" href="${esc(switchUrl('en'))}" hreflang="en" aria-current="${lang === 'en' ? 'true' : 'false'}">EN</a>
-    <span class="lang-sep" aria-hidden="true"></span>
-    <a class="lang-opt${lang === 'ar' ? ' on' : ''}" href="${esc(switchUrl('ar'))}" hreflang="ar" aria-current="${lang === 'ar' ? 'true' : 'false'}">عربي</a>
+    <a class="lang-opt on" href="${esc(switchUrl(other))}" hreflang="${other}">${label}</a>
   </div>`;
 }
 
