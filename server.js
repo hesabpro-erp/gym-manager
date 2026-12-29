@@ -22,6 +22,9 @@ if (!isSeeded()) {
   console.log('seeded demo database');
 }
 
+// the demo-data footer line is gone from every surface; clean existing databases too
+run("UPDATE settings SET value = 'كل الحقوق محفوظة.' WHERE key = 'footer_note' AND value LIKE '%تجريبية%'"); // footer_note_migrated
+
 const MIME = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -212,7 +215,13 @@ const server = http.createServer(async (req, res) => {
           redirect(res, `/app/members?err=${encodeURIComponent('العضو غير موجود')}`);
           return;
         }
-        for (const table of ['class_bookings', 'attendance', 'payments', 'workouts', 'subscriptions']) {
+        const payments = one('SELECT count(*) AS n FROM payments WHERE member_id = ?', id).n;
+        const visits = one('SELECT count(*) AS n FROM attendance WHERE member_id = ?', id).n;
+        if (payments || visits) {
+          redirect(res, `/app/members?err=${encodeURIComponent(`على العضو ${payments} دفعة و${visits} حضور، أوقف عضويته بدل حذفها`)}`);
+          return;
+        }
+        for (const table of ['class_bookings', 'workouts', 'subscriptions']) {
           run(`DELETE FROM ${table} WHERE member_id = ?`, id);
         }
         run('DELETE FROM members WHERE id = ?', id);
