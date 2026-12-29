@@ -1,5 +1,6 @@
 import { doc, esc, publicNav, publicFooter, I } from './layout.js';
 import { money, num, arShortDate } from '../format.js';
+import { t as tr } from '../i18n.js';
 
 const PHOTO_BY_CLASS = {
   'كمال أجسام': 'weights',
@@ -46,7 +47,7 @@ export function landingPage({ kpis, series, classes, plans, trainers }) {
         <p>نظام سهل وسريع على الكمبيوتر والموبايل، بالعربي والإنجليزي.</p>
         <div class="hero-actions">
           <a class="btn" href="/login">جرّب دلوقتي</a>
-          <a class="btn btn-ghost" href="#classes">شاهد العرض</a>
+          <a class="btn btn-ghost" href="#classes">شاهد الحصص</a>
         </div>
       </div>
       <div class="hero-card">
@@ -112,7 +113,7 @@ export function landingPage({ kpis, series, classes, plans, trainers }) {
         .slice(0, 4)
         .map(
           (t) => `<div class="trainer-card">
-        <div class="trainer-ava">${esc(t.name.slice(0, 1))}</div>
+        <div class="trainer-ava">${esc(tr(t.name).slice(0, 1))}</div>
         <div>
           <div class="cell-strong">${esc(t.name)}</div>
           <div class="cell-muted">${esc(t.specialty)}</div>
@@ -124,29 +125,6 @@ export function landingPage({ kpis, series, classes, plans, trainers }) {
     </div>
   </section>
 
-  <section class="section" id="plans">
-    <div class="section-head"><h2>خطط تناسب كل هدف</h2><p>اختار المدة اللي تناسبك، وكل خطة بتشمل دخول غير محدود.</p></div>
-    <div class="plans">
-      ${plans
-        .slice(0, 3)
-        .map(
-          (p, i) => `<div class="plan${i === 1 ? ' featured' : ''}"><h3>${esc(p.name)}</h3><div class="price">${money(p.price)}<span>/${p.months === 1 ? 'شهر' : `${p.months} شهور`}</span></div><p>${esc(p.features)}</p><a class="btn${i === 1 ? '' : ' btn-ghost'}" href="/login">اشترك</a></div>`
-        )
-        .join('\n      ')}
-    </div>
-  </section>
-
-  <section class="section" id="pricing" style="background:#fff">
-    <div class="section-head"><h2>باقات الجيم كاملة</h2><p>الأسعار شاملة الضرائب، وتقدر تنقل بين الخطط في أي وقت.</p></div>
-    <div class="plans">
-      ${plans
-        .slice(3)
-        .map(
-          (p) => `<div class="plan"><h3>${esc(p.name)}</h3><div class="price">${money(p.price)}<span>/${p.months === 12 ? 'سنة' : `${p.months} شهور`}</span></div><p>${esc(p.features)}</p><a class="btn btn-ghost" href="/login">اشترك</a></div>`
-        )
-        .join('\n      ')}
-    </div>
-  </section>
 </main>
 ${publicFooter()}`;
 

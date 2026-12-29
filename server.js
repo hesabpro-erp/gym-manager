@@ -4,7 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { one, all, run, isSeeded } from './src/db.js';
 import { seed } from './src/seed.js';
-import { verifyPassword, signSession, readSession } from './src/auth.js';
+import { verifyPassword, hashPassword, signSession, readSession } from './src/auth.js';
+import { setLang, langFromRequest, setPath, langCookie } from './src/i18n.js';
 import * as q from './src/queries.js';
 import { landingPage } from './src/views/landing.js';
 import { loginPage } from './src/views/login.js';
@@ -59,13 +60,20 @@ function readBody(req) {
   });
 }
 
+let langCookieHeader = null;
+
 function redirect(res, location, headers = {}) {
-  res.writeHead(302, { Location: location, ...headers });
+  const extra = langCookieHeader ? { 'Set-Cookie': langCookieHeader } : {};
+  const merged = { ...extra, ...headers };
+  if (extra['Set-Cookie'] && headers['Set-Cookie']) merged['Set-Cookie'] = [extra['Set-Cookie'], headers['Set-Cookie']];
+  res.writeHead(302, { Location: location, ...merged });
   res.end();
 }
 
 function sendHtml(res, html, status = 200) {
-  res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8' });
+  const headers = { 'Content-Type': 'text/html; charset=utf-8' };
+  if (langCookieHeader) headers['Set-Cookie'] = langCookieHeader;
+  res.writeHead(status, headers);
   res.end(html);
 }
 
@@ -96,6 +104,13 @@ const server = http.createServer(async (req, res) => {
   const msg = url.searchParams.get('msg') || '';
   const err = url.searchParams.get('err') || '';
 
+  const lang = setLang(langFromRequest(req, url));
+  langCookieHeader = url.searchParams.has('lang') ? langCookie(lang) : null;
+  const cleanParams = new URLSearchParams(url.search);
+  cleanParams.delete('lang');
+  const cleanQs = cleanParams.toString();
+  setPath(pathname + (cleanQs ? `?${cleanQs}` : ''));
+
   if (pathname === '/api/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ ok: true, members: one('SELECT count(*) AS n FROM members').n }));
@@ -113,7 +128,7 @@ const server = http.createServer(async (req, res) => {
         landingPage({
           kpis: q.kpis(),
           series: q.attendanceSeries(14),
-          classes: q.classesToday(8),
+          classes: q.classesToday(8).length ? q.classesToday(8) : q.classesList(4),
           plans: q.plans(),
           trainers: q.trainersList(),
         })
@@ -132,7 +147,7 @@ const server = http.createServer(async (req, res) => {
       const email = String(body.get('email') || '').trim().toLowerCase();
       const found = one('SELECT * FROM users WHERE lower(email) = ?', email);
       if (!found || !verifyPassword(String(body.get('password') || ''), found.password_hash)) {
-        sendHtml(res, loginPage({ error: 'البريد الإلكتروني أو كلمة المرور غير صحيحة', kpis: q.kpis() }), 401);
+        sendHtml(res, loginPage({ error: 'البريد الإلكتروني أو كلمة المرور غير صحيحة', kpis: q.kpis(), next: String(body.get('next') || '') }), 401);
         return;
       }
       const token = signSession({ uid: found.id, exp: Date.now() + 7 * 86400000 });
@@ -162,6 +177,93 @@ const server = http.createServer(async (req, res) => {
       if (!user) return redirect(res, `/login?next=${encodeURIComponent(pathname)}`);
       if (user.role !== 'admin') return redirect(res, homeFor(user));
 
+      if (pathname === '/app/members' && req.method === 'POST') {
+        const body = await readBody(req);
+        const name = String(body.get('name') || '').trim();
+        const phone = String(body.get('phone') || '').trim();
+        const city = String(body.get('city') || '').trim();
+        const gender = String(body.get('gender') || 'ذكر');
+        const planId = Number(body.get('plan_id'));
+        const status = String(body.get('status') || 'نشط');
+        const plan = one('SELECT * FROM plans WHERE id = ?', planId);
+        if (!name || !phone || !city || !plan) {
+          redirect(res, `/app/members?err=${encodeURIComponent('لازم تكتب الاسم والموبايل والمدينة وتختار خطة')}`);
+          return;
+        }
+        const joined = new Date().toISOString().slice(0, 10);
+        const info = run('INSERT INTO members (name, phone, city, gender, plan_id, status, joined_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          name, phone, city, gender, plan.id, status, joined);
+        const memberId = Number(info.lastInsertRowid);
+        const starts = new Date();
+        const ends = new Date(starts);
+        ends.setMonth(ends.getMonth() + Number(plan.months));
+        run('INSERT INTO subscriptions (member_id, plan_id, starts_at, ends_at, status, amount) VALUES (?, ?, ?, ?, ?, ?)',
+          memberId, plan.id, starts.toISOString().slice(0, 10), ends.toISOString().slice(0, 10), status === 'نشط' ? 'نشط' : 'موقوف', plan.price);
+        redirect(res, `/app/members?msg=${encodeURIComponent(`تم إضافة العضو ${name}`)}`);
+        return;
+      }
+
+      if (pathname === '/app/members/delete' && req.method === 'POST') {
+        const body = await readBody(req);
+        const id = Number(body.get('id'));
+        const member = one('SELECT * FROM members WHERE id = ?', id);
+        if (!member) {
+          redirect(res, `/app/members?err=${encodeURIComponent('العضو غير موجود')}`);
+          return;
+        }
+        for (const table of ['class_bookings', 'attendance', 'payments', 'workouts', 'subscriptions']) {
+          run(`DELETE FROM ${table} WHERE member_id = ?`, id);
+        }
+        run('DELETE FROM members WHERE id = ?', id);
+        redirect(res, `/app/members?msg=${encodeURIComponent(`تم حذف العضو ${member.name}`)}`);
+        return;
+      }
+
+      if (pathname === '/app/admin/users' && req.method === 'POST') {
+        const body = await readBody(req);
+        const name = String(body.get('name') || '').trim();
+        const email = String(body.get('email') || '').trim().toLowerCase();
+        const password = String(body.get('password') || '');
+        const role = String(body.get('role') || 'staff');
+        const jobTitle = String(body.get('job_title') || '').trim();
+        if (!name || !email || password.length < 8 || !jobTitle || !['admin', 'staff'].includes(role)) {
+          redirect(res, `/app/admin?err=${encodeURIComponent('راجع البيانات: كلمة المرور 8 أحرف على الأقل، وكل الحقول مطلوبة')}`);
+          return;
+        }
+        if (one('SELECT id FROM users WHERE lower(email) = ?', email)) {
+          redirect(res, `/app/admin?err=${encodeURIComponent('البريد الإلكتروني مستخدم بالفعل')}`);
+          return;
+        }
+        run('INSERT INTO users (name, email, password_hash, role, job_title) VALUES (?, ?, ?, ?, ?)',
+          name, email, hashPassword(password), role, jobTitle);
+        redirect(res, `/app/admin?msg=${encodeURIComponent(`تم إضافة المستخدم ${name}، ويقدر يدخل ببياناته على طول`)}`);
+        return;
+      }
+
+      if (pathname === '/app/admin/users/delete' && req.method === 'POST') {
+        const body = await readBody(req);
+        const id = Number(body.get('id'));
+        const target = one('SELECT * FROM users WHERE id = ?', id);
+        if (!target) {
+          redirect(res, `/app/admin?err=${encodeURIComponent('المستخدم غير موجود')}`);
+          return;
+        }
+        if (target.id === user.id) {
+          redirect(res, `/app/admin?err=${encodeURIComponent('لا يمكن حذف الحساب المسجل به الآن')}`);
+          return;
+        }
+        if (target.role === 'admin') {
+          const admins = one("SELECT count(*) AS n FROM users WHERE role = 'admin'").n;
+          if (admins <= 1) {
+            redirect(res, `/app/admin?err=${encodeURIComponent('لا يمكن حذف آخر مدير في النظام')}`);
+            return;
+          }
+        }
+        run('DELETE FROM users WHERE id = ?', id);
+        redirect(res, `/app/admin?msg=${encodeURIComponent(`تم حذف المستخدم ${target.name}`)}`);
+        return;
+      }
+
       if (pathname === '/app') {
         sendHtml(res, admin.dashboardPage({
           user,
@@ -181,6 +283,7 @@ const server = http.createServer(async (req, res) => {
           user,
           members: q.membersList(60, status),
           statuses: q.memberStatuses(),
+          plans: q.plans(),
           status,
           flash: msg,
         }));
@@ -266,6 +369,7 @@ const server = http.createServer(async (req, res) => {
           kpis: q.kpis(),
           users: all('SELECT * FROM users ORDER BY id'),
           flash: msg,
+          error: err,
         }));
         return;
       }

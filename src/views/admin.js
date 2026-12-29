@@ -112,8 +112,20 @@ export function dashboardPage({ user, kpis, series, classes, checkins, renewals,
   return adminShell({ user, active: '/app', title: 'لوحة التحكم', subtitle: 'ملخص الجيم — فرع أسيوط', body });
 }
 
-export function membersPage({ user, members, statuses, status = '', flash }) {
+export function membersPage({ user, members, statuses, plans, status = '', flash }) {
   const body = `${flashBlock(flash)}
+  <div class="card">
+    <div class="card-head"><h3>إضافة عضو</h3><span class="chip">بيانات حقيقية في قاعدة البيانات</span></div>
+    <form method="post" action="/app/members" class="form-grid">
+      <div class="field"><label>الاسم</label><input name="name" required maxlength="80" placeholder="اسم العضو" /></div>
+      <div class="field"><label>الموبايل</label><input name="phone" dir="ltr" required maxlength="20" placeholder="0100 000 0000" /></div>
+      <div class="field"><label>المدينة</label><input name="city" required maxlength="40" placeholder="أسيوط" /></div>
+      <div class="field"><label>النوع</label><select name="gender"><option value="ذكر">ذكر</option><option value="أنثى">أنثى</option></select></div>
+      <div class="field"><label>الخطة</label><select name="plan_id">${plans.map((p) => `<option value="${p.id}">${esc(p.name)} · ${money(p.price)}</option>`).join('')}</select></div>
+      <div class="field"><label>الحالة</label><select name="status"><option value="نشط">نشط</option><option value="متوقف">متوقف</option></select></div>
+      <div class="field form-grid-action"><button class="btn" type="submit">${I.plus}<span>إضافة العضو</span></button></div>
+    </form>
+  </div>
   <div class="filters">
     <a class="chip${status ? '' : ' on'}" href="/app/members">الكل</a>
     ${statuses.map((s) => `<a class="chip${status === s.status ? ' on' : ''}" href="/app/members?status=${encodeURIComponent(s.status)}">${esc(s.status)} · ${num(s.n)}</a>`).join('')}
@@ -122,7 +134,7 @@ export function membersPage({ user, members, statuses, status = '', flash }) {
     <div class="card-head"><h3>الأعضاء</h3><span class="chip">${num(members.length)} في الصفحة</span></div>
     <div class="table-wrap">
       <table class="data">
-        <thead><tr><th>الاسم</th><th>الموبايل</th><th>المدينة</th><th>الخطة</th><th>الاشتراك ينتهي</th><th>الحالة</th><th>تاريخ الانضمام</th></tr></thead>
+        <thead><tr><th>الاسم</th><th>الموبايل</th><th>المدينة</th><th>الخطة</th><th>الاشتراك ينتهي</th><th>الحالة</th><th>تاريخ الانضمام</th><th></th></tr></thead>
         <tbody>
           ${members
             .map(
@@ -134,6 +146,7 @@ export function membersPage({ user, members, statuses, status = '', flash }) {
                 <td class="cell-muted">${m.ends_at ? esc(arDate(m.ends_at)) : '—'}</td>
                 <td>${m.status === 'نشط' ? '<span class="badge badge-ok">نشط</span>' : '<span class="badge badge-red">متوقف</span>'}</td>
                 <td class="cell-muted">${esc(arDate(m.joined_at))}</td>
+                <td class="cell-actions"><button class="icon-btn danger" type="button" data-delete="/app/members/delete" data-id="${m.id}" data-name="${esc(m.name)}" title="حذف العضو" aria-label="حذف ${esc(m.name)}">${I.trash}</button></td>
               </tr>`
             )
             .join('')}
@@ -393,9 +406,11 @@ export function reportsPage({ user, kpis, revenue, signups, plans, series, metho
   return adminShell({ user, active: '/app/reports', title: 'التقارير', subtitle: 'أرقام حقيقية من قاعدة البيانات', body });
 }
 
-export function adminPage({ user, settings, kpis, users, flash }) {
+export function adminPage({ user, settings, kpis, users, flash, error }) {
   const map = Object.fromEntries(settings.map((s) => [s.key, s.value]));
+  const admins = users.filter((u) => u.role === 'admin').length;
   const body = `${flashBlock(flash)}
+  ${error ? `<div class="alert alert-error">${esc(error)}</div>` : ''}
   <div class="grid-2" style="align-items:start">
     <div class="card">
       <div class="card-head"><h3>بيانات الجيم</h3></div>
@@ -410,15 +425,34 @@ export function adminPage({ user, settings, kpis, users, flash }) {
     </div>
     <div>
       <div class="card">
-        <div class="card-head"><h3>مستخدمو النظام</h3></div>
+        <div class="card-head"><h3>إضافة مستخدم</h3><span class="chip">${num(users.length)} مستخدم</span></div>
+        <form method="post" action="/app/admin/users" class="stack">
+          <div class="field"><label>الاسم</label><input name="name" required maxlength="80" /></div>
+          <div class="field"><label>البريد الإلكتروني</label><input name="email" type="email" dir="ltr" required /></div>
+          <div class="field"><label>كلمة المرور</label><input name="password" type="text" dir="ltr" required minlength="8" placeholder="8 أحرف على الأقل" /></div>
+          <div class="field"><label>الدور</label><select name="role"><option value="admin">مدير</option><option value="staff">موظف</option></select></div>
+          <div class="field"><label>المسمى الوظيفي</label><input name="job_title" required maxlength="40" placeholder="مدير الجيم" /></div>
+          <button class="btn" type="submit">${I.plus}<span>إضافة المستخدم</span></button>
+        </form>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="card-head"><h3>مستخدمو النظام</h3><span class="chip">${num(admins)} مدير</span></div>
         <div class="table-wrap">
           <table class="data">
-            <thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th></tr></thead>
+            <thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th></th></tr></thead>
             <tbody>
               ${users
-                .map(
-                  (u) => `<tr><td class="cell-strong">${esc(u.name)}</td><td dir="ltr" class="cell-muted">${esc(u.email)}</td><td><span class="badge badge-soft">${esc(u.job_title)}</span></td></tr>`
-                )
+                .map((u) => {
+                  const isSelf = u.id === user.id;
+                  const isLastAdmin = u.role === 'admin' && admins <= 1;
+                  const blocked = isSelf || isLastAdmin;
+                  const title = isSelf ? 'لا يمكنك حذف حسابك' : isLastAdmin ? 'لا يمكن حذف آخر مدير' : `حذف ${u.name}`;
+                  return `<tr><td class="cell-strong">${esc(u.name)}${isSelf ? ' <span class="badge badge-soft">أنت</span>' : ''}</td><td dir="ltr" class="cell-muted">${esc(u.email)}</td><td><span class="badge badge-soft">${esc(u.job_title)}</span></td><td class="cell-actions">${
+                    blocked
+                      ? `<button class="icon-btn" type="button" disabled title="${esc(title)}" aria-label="${esc(title)}">${I.trash}</button>`
+                      : `<button class="icon-btn danger" type="button" data-delete="/app/admin/users/delete" data-id="${u.id}" data-name="${esc(u.name)}" title="${esc(title)}" aria-label="${esc(title)}">${I.trash}</button>`
+                  }</td></tr>`;
+                })
                 .join('')}
             </tbody>
           </table>

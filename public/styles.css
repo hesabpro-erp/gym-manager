@@ -1594,3 +1594,143 @@ table.data tbody tr:hover {
     border-radius: 0;
   }
 }
+
+/* ============================================================ round two === */
+
+/* One brand lockup, used on the landing header, login, sidebar and both
+   phone apps. */
+.brand-lockup { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink, #12233b); }
+.brand-lockup .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-lockup .brand-name { font-weight: 800; font-size: 17px; letter-spacing: .2px; }
+.brand-lockup .brand-sub { font-size: 11.5px; color: var(--muted, #6b7a90); }
+.brand-lockup.on-dark, .brand-lockup.on-dark .brand-name { color: #fff; }
+.brand-lockup.on-dark .brand-sub { color: #d9e8bd; }
+.brand-mark { flex: 0 0 auto; display: block; }
+
+/* Language switch */
+.lang-switch { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--line, #e3e8ef); border-radius: 999px; padding: 3px; background: #fff; }
+.lang-switch .lang-opt { font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; color: var(--muted, #6b7a90); text-decoration: none; }
+.lang-switch .lang-opt.on { background: #4d7c0f; color: #fff; }
+.lang-switch .lang-sep { width: 1px; height: 14px; background: var(--line, #e3e8ef); }
+.lang-switch.on-dark { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.3); }
+.lang-switch.on-dark .lang-opt { color: #e4efd1; }
+.lang-switch.on-dark .lang-opt.on { background: #fff; color: #2f4a0c; }
+.lang-switch.on-dark .lang-sep { background: rgba(255,255,255,.3); }
+
+/* A range of numbers stays one left-to-right run in both directions. */
+.ltr, [dir="ltr"] { direction: ltr; unicode-bidi: isolate; }
+
+/* Topbar subtitle */
+.topbar-sub { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted, #6b7a90); margin-top: 2px; }
+
+/* Forms that sit in a card */
+.form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; align-items: end; }
+.form-grid .field { margin: 0; }
+.form-grid-action { grid-column: span 1; }
+.form-grid-action .btn { width: 100%; justify-content: center; }
+.cell-actions { text-align: end; white-space: nowrap; }
+.icon-btn.danger { color: #b42318; border-color: #f3c9c4; }
+.icon-btn.danger:hover { background: #fdf1f0; }
+.icon-btn[disabled] { opacity: .38; cursor: not-allowed; }
+
+/* Drawer (phones and tablets) */
+.drawer-scrim { position: fixed; inset: 0; background: rgba(9,20,35,.45); z-index: 40; }
+.drawer-scrim[hidden] { display: none; }
+.drawer-x { display: none; }
+body.drawer-on { overflow: hidden; }
+
+/* One confirmation dialog for destructive actions */
+dialog.modal { border: 0; border-radius: 16px; padding: 0; width: min(420px, calc(100vw - 32px)); box-shadow: 0 24px 60px rgba(9,20,35,.28); }
+dialog.modal::backdrop { background: rgba(9,20,35,.45); }
+dialog.modal .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; border-bottom: 1px solid var(--line, #e3e8ef); }
+dialog.modal .modal-head h3 { margin: 0; font-size: 16px; }
+dialog.modal .modal-body { margin: 14px 18px; color: var(--ink, #12233b); line-height: 1.7; }
+dialog.modal .modal-actions { display: flex; gap: 10px; justify-content: flex-end; padding: 0 18px 18px; }
+.modal-x { border: 0; background: transparent; cursor: pointer; color: var(--muted, #6b7a90); padding: 4px; }
+.btn-danger { background: #b42318; color: #fff; border-color: #b42318; }
+.btn-danger:hover { background: #96190f; }
+
+/* Login: language switch sits above the card */
+.auth-top { display: flex; justify-content: flex-end; padding: 18px 22px 0; }
+
+/* ---------------------------------------------------------- responsive --- */
+
+@media (max-width: 1180px) {
+  .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1024px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar {
+    position: fixed; inset-inline-start: 0; top: 0; bottom: 0; width: 268px; max-width: 84vw;
+    transform: translateX(-104%); transition: transform .22s ease; z-index: 50; display: flex;
+  }
+  html[dir="rtl"] .sidebar { transform: translateX(104%); }
+  .sidebar.open, html[dir="rtl"] .sidebar.open { transform: translateX(0); }
+  .sidebar .drawer-x { display: inline-flex; align-items: center; justify-content: center; border: 0; background: rgba(255,255,255,.14); color: #fff; border-radius: 10px; padding: 6px; margin-inline-start: auto; }
+  .drawer-btn { display: inline-flex; }
+  .topbar { position: sticky; top: 0; }
+}
+
+@media (min-width: 1025px) {
+  .drawer-btn, .drawer-scrim, .sidebar .drawer-x { display: none; }
+}
+
+@media (max-width: 860px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .auth-wrap { grid-template-columns: 1fr; }
+  .auth-side { display: none; }
+  .auth-top { justify-content: center; }
+}
+
+/* Tables become stacked cards on phones, each cell carrying its own label. */
+@media (max-width: 720px) {
+  .table-wrap { overflow: visible; }
+  table.data { border: 0; }
+  table.data thead { display: none; }
+  table.data tbody, table.data tr, table.data td { display: block; width: 100%; }
+  table.data tr {
+    border: 1px solid var(--line, #e3e8ef); border-radius: 14px; margin-bottom: 12px; padding: 6px 12px; background: #fff;
+  }
+  table.data td { border: 0; padding: 7px 0; display: flex; gap: 12px; align-items: center; justify-content: space-between; text-align: end; }
+  table.data td::before {
+    content: attr(data-label); font-size: 12px; font-weight: 700; color: var(--muted, #6b7a90); text-align: start;
+  }
+  table.data td.cell-actions { justify-content: flex-end; }
+  table.data td.cell-actions::before { content: ''; }
+  .cell-actions { text-align: end; }
+  .form-grid-action .btn { width: 100%; }
+  .topbar h1 { font-size: 18px; }
+}
+
+@media (max-width: 420px) {
+  .kpi-grid, .kpi-grid.four { grid-template-columns: 1fr; }
+  .hero-inner { grid-template-columns: 1fr; }
+  .topbar { gap: 8px; padding-inline: 12px; }
+  .content { padding: 14px 12px 28px; }
+}
+
+/* English mode mirrors the whole document, not only the text: the page reads
+   left to right, the sidebar sits on the left and the brand leads the header. */
+html[dir="ltr"] body { direction: ltr; }
+html[dir="ltr"] .brand { order: 0; margin-inline-start: 0; margin-inline-end: 12px; }
+html[dir="ltr"] .nav-actions { order: 0; margin-inline-end: 0; margin-inline-start: auto; }
+html[dir="ltr"] .nav-links { order: 0; }
+html[dir="ltr"] .side-nav a { flex-direction: row; }
+
+/* One series, one colour: a chart with two shades and no legend reads as two
+   datasets that were never labelled. */
+.chart .col .bar,
+.chart .col:nth-child(even) .bar,
+.chart .col:nth-child(odd) .bar {
+  background: var(--green, #4d7c0f) !important;
+}
+.chart .col .cap { color: var(--muted, #6b7a90); }
+
+/* A table inside a two-column card keeps its own scroll instead of clipping. */
+.grid-2 .card .table-wrap, .card .table-wrap { overflow-x: auto; }
+
+/* Two-column card rows stack before their tables start clipping. */
+@media (max-width: 1340px) {
+  .grid-2 { grid-template-columns: 1fr; }
+}

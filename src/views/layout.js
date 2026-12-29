@@ -1,4 +1,5 @@
 import { getSetting } from '../db.js';
+import { getLang, isEn, localizeHtml, switchUrl, htmlLangAttrs } from '../i18n.js';
 
 export function esc(value) {
   return String(value ?? '')
@@ -10,8 +11,8 @@ export function esc(value) {
 }
 
 export function doc({ title, description = '', body, bodyClass = '', head = '' }) {
-  return `<!doctype html>
-<html lang="ar" dir="rtl">
+  const html = `<!doctype html>
+<html ${htmlLangAttrs()} class="lang-${getLang()}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -19,8 +20,8 @@ export function doc({ title, description = '', body, bodyClass = '', head = '' }
 <meta name="description" content="${esc(description)}" />
 <link rel="preload" href="/fonts/Tajawal-700.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/styles.css" />
-<link rel="stylesheet" href="/overhaul.css" />
 <link rel="stylesheet" href="/gym.css" />
+<link rel="stylesheet" href="/overhaul.css" />
 <link rel="stylesheet" href="/guards.css" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 ${head}
@@ -29,145 +30,273 @@ ${head}
 ${body}
 </body>
 </html>`;
+  return localizeHtml(html);
 }
 
-export const I = {
-  globe: '<svg class="globe" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg>',
-  home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.6 12 3.4l9 7.2"/><path d="M5.4 9.4V20.6h13.2V9.4"/></svg>',
-  users: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.4" cy="8.6" r="3.2"/><path d="M3.6 19.4c.8-3 3.2-4.6 5.8-4.6s5 1.6 5.8 4.6"/><path d="M16 5.9a3 3 0 0 1 0 5.6M17.4 15.2c1.7.5 2.8 1.9 3.2 3.9"/></svg>',
-  card: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5.4" width="17.2" height="13.2" rx="2.4"/><path d="M3.4 10h17.2"/><path d="M7 14.6h3.4"/></svg>',
-  calendar: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.4" width="16" height="14.6" rx="2.2"/><path d="M4 10h16M8.6 3.4v3.6M15.4 3.4v3.6"/></svg>',
-  clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3.2 2"/></svg>',
-  list: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 6.4h11M8.6 12h11M8.6 17.6h11"/><circle cx="4.6" cy="6.4" r="1.3"/><circle cx="4.6" cy="12" r="1.3"/><circle cx="4.6" cy="17.6" r="1.3"/></svg>',
-  dumbbell: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 8.4v7.2M3.4 10.4v3.2M17.6 8.4v7.2M20.6 10.4v3.2M6.4 12h11.2"/></svg>',
-  chart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4"/><path d="M4 20h16"/><rect x="7" y="12" width="3" height="5"/><rect x="12" y="8.5" width="3" height="8.5"/><rect x="17" y="5.5" width="3" height="11.5"/></svg>',
-  gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.6v2.2M12 18.2v2.2M4.6 12H6.8M17.2 12h2.2M6.8 6.8l1.6 1.6M15.6 15.6l1.6 1.6M17.2 6.8l-1.6 1.6M8.4 15.6l-1.6 1.6"/></svg>',
-  bell: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 10a5.5 5.5 0 0 1 11 0c0 4 1.4 5.4 2 6H4.5c.6-.6 2-2 2-6Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>',
-  qr: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.6v2.6H14zM19 14h1M14 19h1M17.6 19H20v1.2"/></svg>',
-  check: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.6" y="4.6" width="14.8" height="14.8" rx="3"/><path d="M8.4 12.2l2.6 2.6 4.6-5"/></svg>',
-  user: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20.2c1-3.6 3.8-5.4 7.2-5.4s6.2 1.8 7.2 5.4"/></svg>',
-  phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 4.6 5 6.2c-.8.5-.9 1.4-.6 2.4 1.6 5.6 5.4 9.4 11 11 .9.3 1.9.2 2.4-.6l1.6-2.4-4.4-2.4-1.8 1.8a12 12 0 0 1-3.8-3.8l1.8-1.8z"/></svg>',
-  pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.4-6 6.4-11A6.4 6.4 0 0 0 5.6 10c0 5 6.4 11 6.4 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>',
-  water: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.4c2.4-1.8 4.4-1.8 6.6 0s4.4 1.8 6.6 0 4.4-1.8 4.8-1.4M3 13.4c2.4-1.8 4.4-1.8 6.6 0s4.4 1.8 6.6 0 4.4-1.8 4.8-1.4M3 18.4c2.4-1.8 4.4-1.8 6.6 0s4.4 1.8 6.6 0 4.4-1.8 4.8-1.4"/></svg>',
+/* ------------------------------------------------------------------ brand */
+
+const BRAND = 'Gym Manager';
+
+// One mark, one proportion: used on the landing header, dashboard sidebar,
+// login page and both phone apps.
+export function brandMark(size = 32, { tone = 'dark' } = {}) {
+  const bg = tone === 'light' ? '#ffffff' : 'var(--navy)';
+  const fg = tone === 'light' ? 'var(--navy)' : '#ffffff';
+  return `<svg class="brand-mark" width="${size}" height="${size}" viewBox="0 0 40 40" role="img" aria-label="${BRAND}">
+    <rect x="0" y="0" width="40" height="40" rx="11" fill="${bg}"/>
+    <rect x="8" y="17" width="4" height="6" rx="1.6" fill="${fg}"/>
+    <rect x="28" y="17" width="4" height="6" rx="1.6" fill="${fg}"/>
+    <rect x="13" y="14.5" width="4" height="11" rx="1.8" fill="${fg}"/>
+    <rect x="23" y="14.5" width="4" height="11" rx="1.8" fill="${fg}"/>
+    <path d="M17 20h6" stroke="${fg}" stroke-width="2.6" stroke-linecap="round"/>
+  </svg>`;
+}
+
+export function brandLockup({ size = 30, tone = 'dark', href = '/', sub = '' } = {}) {
+  return `<a class="brand-lockup${tone === 'light' ? ' on-dark' : ''}" href="${href}">
+    ${brandMark(size, { tone })}
+    <span class="brand-text"><span class="brand-name">${BRAND}</span>${sub ? `<span class="brand-sub">${esc(sub)}</span>` : ''}</span>
+  </a>`;
+}
+
+export function langSwitch({ tone = 'dark', compact = false } = {}) {
+  const lang = getLang();
+  return `<div class="lang-switch${tone === 'light' ? ' on-dark' : ''}${compact ? ' compact' : ''}" role="group" aria-label="Language">
+    <a class="lang-opt${lang === 'en' ? ' on' : ''}" href="${esc(switchUrl('en'))}" hreflang="en" aria-current="${lang === 'en' ? 'true' : 'false'}">EN</a>
+    <span class="lang-sep" aria-hidden="true"></span>
+    <a class="lang-opt${lang === 'ar' ? ' on' : ''}" href="${esc(switchUrl('ar'))}" hreflang="ar" aria-current="${lang === 'ar' ? 'true' : 'false'}">عربي</a>
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ icons */
+
+const ICONS = {
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  bell: '<path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.5 20a2 2 0 0 0 3 0"/>',
+  home: '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/>',
+  pin: '<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  check: '<path d="M4 12l5 5L20 6"/>',
+  building: '<path d="M4 21V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v15"/><path d="M15 10h3a2 2 0 0 1 2 2v9"/><path d="M8 8h3M8 12h3M8 16h3M3 21h18"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>',
+  users: '<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 5.2a3.4 3.4 0 0 1 0 6.6M18.5 20a6.4 6.4 0 0 0-2.2-4.8"/>',
+  contract: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h6M10 16h4"/>',
+  wallet: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="17" cy="14.5" r="1.2"/>',
+  wrench: '<path d="M14.5 6a4.5 4.5 0 1 0 5 5l-9.8 9.8a2.4 2.4 0 0 1-3.4-3.4L16 7.6"/>',
+  chart: '<path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-4M12.5 16V8M17 16v-6"/>',
+  shield: '<path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8 3 3-2 2-2-2-3 3"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  trash: '<path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/>',
+  arrowLeft: '<path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/>',
+  card: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  dumbbell: '<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>',
 };
+
+export function icon(name, size = 22) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+}
+
+export function globeIcon() {
+  return icon('globe', 15);
+}
+
+// The line icons the views were written against.
+export const I = {
+  globe: icon('globe', 15),
+  home: icon('home', 18),
+  users: icon('users', 18),
+  card: icon('card', 18),
+  calendar: icon('calendar', 18),
+  clock: icon('clock', 18),
+  list: icon('list', 18),
+  dumbbell: icon('dumbbell', 18),
+  chart: icon('chart', 18),
+  bell: icon('bell', 18),
+  user: icon('user', 18),
+  qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.6v2.6H14zM19 14h1M14 19h1M17.6 19H20v1.2"/></svg>',
+  check: icon('check', 18),
+  pin: icon('pin', 18),
+  plus: icon('plus', 18),
+  trash: icon('trash', 18),
+  key: icon('key', 18),
+};
+
+/* ------------------------------------------------------------- public nav */
 
 export function publicNav({ active = '' } = {}) {
   const links = [
-    ['/', 'الرئيسية'],
-    ['/#plans', 'الاشتراكات'],
-    ['/#trainers', 'المدربين'],
-    ['/#classes', 'الحصص'],
-    ['/#pricing', 'الأسعار'],
+    ['/', 'الرئيسية', 'home'],
+    ['/#classes', 'الحصص', 'classes'],
+    ['/#trainers', 'المدربين', 'trainers'],
+    ['/#features', 'المميزات', 'features'],
   ];
   return `<header class="nav">
   <div class="nav-inner">
-    <a class="brand" href="/">جيم مانجر</a>
+    ${brandLockup({ size: 34 })}
     <nav class="nav-links">
-      ${links
-        .map(([href, label]) => `<a href="${href}"${active === label ? ' class="nav-on"' : ''}>${label}</a>`)
-        .join('\n      ')}
+      ${links.map(([href, label, key]) => `<a href="${href}"${active === key ? ' class="on"' : ''}>${label}</a>`).join('\n      ')}
     </nav>
-    <details class="nav-toggle">
-      <summary aria-label="القائمة"><span class="burger"></span></summary>
-      <nav class="nav-links-mobile">
-        ${links.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}
-      </nav>
-    </details>
     <div class="nav-actions">
-      <span class="lang-pill">${I.globe}<span>عربي | EN</span></span>
-      <a class="btn" href="/login">ابدأ مجانًا</a>
+      ${langSwitch()}
+      <a class="btn btn-cta" href="/login">دخول</a>
     </div>
   </div>
 </header>`;
 }
 
 export function publicFooter() {
-  const company = getSetting('company_name', 'جيم مانجر');
+  const brand = getSetting('brand_name', BRAND);
   return `<footer class="footer">
   <div class="footer-inner">
     <div>
-      <div class="brand" style="font-size:20px;margin-bottom:8px">${esc(company)}</div>
-      <p style="color:#94a3b8;font-size:14px;line-height:1.9">إدارة الجيم والعضويات والحصص والمدفوعات في مكان واحد، من أسيوط لكل المحافظات.</p>
+      <div style="margin-bottom:10px">${brandLockup({ size: 30, tone: 'light' })}</div>
+      <p style="color:#cbd5e1;font-size:13.5px;max-width:300px">نظام إدارة الجيم: عضويات، اشتراكات، حضور، حصص، مدربين ومدفوعات، على الكمبيوتر والموبايل.</p>
     </div>
     <div>
-      <h4>المنتج</h4>
-      <a href="#classes">الحصص</a>
-      <a href="#trainers">المدربين</a>
-      <a href="#pricing">الأسعار</a>
+      <h4>المنصة</h4>
+      <ul><li><a href="/#classes">الحصص</a></li><li><a href="/#trainers">المدربين</a></li><li><a href="/#features">المميزات</a></li><li><a href="/login">تسجيل الدخول</a></li></ul>
     </div>
     <div>
-      <h4>الشركة</h4>
-      <a href="/login">تسجيل الدخول</a>
-      <a href="/">من نحن</a>
-      <a href="/">اتصل بنا</a>
+      <h4>الجيم</h4>
+      <ul><li>${esc(brand)}</li><li>${esc(getSetting('address', 'أسيوط، مصر'))}</li><li>${esc(getSetting('support_phone', '0100 662 4488'))}</li></ul>
     </div>
     <div>
-      <h4>تواصل</h4>
-      <p style="color:#94a3b8;font-size:14px;line-height:2">${esc(getSetting('phone', '088 234 5678'))}<br />${esc(getSetting('address', 'أسيوط — شارع الجمهورية'))}</p>
+      <h4>الدعم</h4>
+      <ul><li>دليل الاستخدام</li><li>الأسئلة الشائعة</li><li>سياسة الإلغاء</li></ul>
     </div>
   </div>
-  <div class="footer-bottom">© ${new Date().getFullYear()} ${esc(company)} · كل الحقوق محفوظة</div>
+  <div class="note">© 2026 ${esc(brand)} · ${esc(getSetting('footer_note', 'كل الحقوق محفوظة.'))}</div>
 </footer>`;
 }
 
+/* ---------------------------------------------------------------- console */
+
 const NAV = [
-  ['/app', 'الرئيسية', 'home'],
+  ['/app', 'لوحة التحكم', 'home'],
   ['/app/members', 'الأعضاء', 'users'],
   ['/app/plans', 'الخطط', 'card'],
   ['/app/subscriptions', 'الاشتراكات', 'calendar'],
   ['/app/attendance', 'الحضور', 'clock'],
   ['/app/classes', 'الحصص', 'list'],
   ['/app/workouts', 'التمارين', 'dumbbell'],
-  ['/app/payments', 'المدفوعات', 'card'],
+  ['/app/payments', 'المدفوعات', 'wallet'],
   ['/app/reports', 'التقارير', 'chart'],
-  ['/app/admin', 'الإعدادات', 'gear'],
+  ['/app/admin', 'الإعدادات', 'shield'],
 ];
 
-export function adminShell({ user, active, title, subtitle = '', body, actions = '' }) {
-  const nav = NAV.map(
-    ([href, label, icon]) =>
-      `<a href="${href}"${active === href ? ' class="on"' : ''}>${I[icon]}<span>${esc(label)}</span></a>`
-  ).join('\n        ');
-  return doc({
-    title: `${title} · جيم مانجر`,
-    description: subtitle,
-    body: `<div class="shell">
-  <aside class="sidebar">
-    <div class="side-brand">جيم مانجر</div>
+export function flashBlock(flash) {
+  return flash ? `<div class="alert alert-ok">${esc(flash)}</div>` : '';
+}
+
+export function adminShell({ user, title, subtitle = '', active, content = '', body = '', flash = '', error = '' }) {
+  const shell = `<div class="shell">
+  <div class="drawer-scrim" data-drawer-close hidden></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="side-head">
+      ${brandLockup({ size: 32, tone: 'light' })}
+      <button class="drawer-x" type="button" data-drawer-close aria-label="Close menu">${icon('close', 18)}</button>
+    </div>
     <nav class="side-nav">
-        ${nav}
+      ${NAV.map(
+        ([href, label, ico]) =>
+          `<a href="${href}"${href === active ? ' class="active"' : ''}><span class="ico">${icon(ico, 17)}</span><span class="lbl">${label}</span></a>`
+      ).join('\n      ')}
     </nav>
     <div class="side-foot">
-      <div class="avatar">${esc(user.name.slice(0, 1))}</div>
-      <div>
-        <div style="font-weight:700">${esc(user.name)}</div>
-        <div style="font-size:12.5px;color:#c7d8a8">${esc(user.job_title)}</div>
-      </div>
-      <a href="/logout" class="btn btn-sm btn-outline" style="margin-inline-start:auto;color:#fff;border-color:#5b8c1a">خروج</a>
+      <div class="who">${esc(user.name)}</div>
+      <div>${esc(user.job_title)}</div>
+      <form method="post" action="/logout" style="margin-top:8px">
+        <button class="btn btn-sm btn-outline" type="submit" style="width:100%">تسجيل الخروج</button>
+      </form>
     </div>
   </aside>
   <div class="main">
     <header class="topbar">
-      <div>
-        <h1>${esc(title)}</h1>
-        ${subtitle ? `<div class="cell-muted" style="font-size:13px;margin-top:2px">${esc(subtitle)}</div>` : ''}
-      </div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        ${actions}
-        <button class="icon-btn" type="button" title="التنبيهات">${I.bell}<span class="dot">4</span></button>
-        <div class="user-chip"><span class="avatar">${esc(user.name.slice(0, 1))}</span><span>${esc(user.name)}</span></div>
-      </div>
+      <button class="icon-btn drawer-btn" type="button" data-drawer-open aria-label="Menu">${icon('menu', 18)}</button>
+      <h1>${esc(title)}${subtitle ? `<span class="topbar-sub">${esc(subtitle)}</span>` : ''}</h1>
+      <button class="icon-btn bell-btn" type="button" title="التنبيهات">${icon('bell', 18)}<span class="dot">3</span></button>
+      ${langSwitch()}
+      <span class="user-chip"><span class="avatar">${icon('user', 15)}</span><span class="user-name">${esc(user.job_title)}</span></span>
     </header>
     <div class="content">
-      ${body}
+      ${flash ? `<div class="alert alert-ok">${esc(flash)}</div>` : ''}
+      ${error ? `<div class="alert alert-error">${esc(error)}</div>` : ''}
+      ${content || body}
     </div>
   </div>
-</div>`,
-  });
+</div>
+<script>
+  (function () {
+    var side = document.getElementById('sidebar');
+    var scrim = document.querySelector('.drawer-scrim');
+    function open() { side.classList.add('open'); scrim.hidden = false; document.body.classList.add('drawer-on'); }
+    function close() { side.classList.remove('open'); scrim.hidden = true; document.body.classList.remove('drawer-on'); }
+    document.querySelectorAll('[data-drawer-open]').forEach(function (b) { b.addEventListener('click', open); });
+    document.querySelectorAll('[data-drawer-close]').forEach(function (b) { b.addEventListener('click', close); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+    // Wide tables become stacked cards on phones: copy each column header into
+    // its cells so the card view keeps its labels.
+    document.querySelectorAll('table.data').forEach(function (table) {
+      var heads = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) {
+        return th.textContent.trim();
+      });
+      table.querySelectorAll('tbody tr').forEach(function (tr) {
+        Array.prototype.forEach.call(tr.children, function (td, i) {
+          if (heads[i] && !td.hasAttribute('data-label')) td.setAttribute('data-label', heads[i]);
+        });
+      });
+    });
+  })();
+</script>
+${confirmDialog()}`;
+  return doc({ title: `${title} · ${BRAND}`, description: title, body: shell, bodyClass: 'console' });
 }
 
-export function flashBlock(flash = '', error = '') {
-  if (error) return `<div class="alert alert-error">${esc(error)}</div>`;
-  if (flash) return `<div class="alert alert-ok">${esc(flash)}</div>`;
-  return '';
+// One confirmation dialog for every destructive action in the console.
+export function confirmDialog() {
+  return `<dialog class="modal" id="confirm-dialog">
+  <form method="post" id="confirm-form">
+    <input type="hidden" name="id" id="confirm-id" value="" />
+    <div class="modal-head">
+      <h3>تأكيد الحذف</h3>
+      <button class="modal-x" type="button" data-confirm-close aria-label="Close">${icon('close', 18)}</button>
+    </div>
+    <p class="modal-body"><span>هل أنت متأكد من حذف</span> <b id="confirm-name">—</b>؟</p>
+    <p class="modal-body">هذا الإجراء لا يمكن التراجع عنه.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" type="button" data-confirm-close>إلغاء</button>
+      <button class="btn btn-danger" type="submit">تأكيد الحذف</button>
+    </div>
+  </form>
+</dialog>
+<script>
+  (function () {
+    var dlg = document.getElementById('confirm-dialog');
+    if (!dlg) return;
+    var form = document.getElementById('confirm-form');
+    var nameEl = document.getElementById('confirm-name');
+    document.querySelectorAll('[data-delete]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        form.setAttribute('action', btn.getAttribute('data-delete'));
+        nameEl.textContent = btn.getAttribute('data-name') || '';
+        var idEl = document.getElementById('confirm-id');
+        if (idEl) idEl.value = btn.getAttribute('data-id') || '';
+        if (dlg.showModal) dlg.showModal(); else form.submit();
+      });
+    });
+    document.querySelectorAll('[data-confirm-close]').forEach(function (b) {
+      b.addEventListener('click', function () { dlg.close(); });
+    });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  })();
+</script>`;
 }
