@@ -159,7 +159,8 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname.startsWith('/login/demo/') && req.method === 'GET') {
       if (process.env.DISABLE_QUICK_LOGIN === '1') return redirect(res, '/login');
-      const target = one('SELECT * FROM users WHERE role = ?', pathname.split('/').pop());
+      const DEMO_EMAIL = { admin: 'admin@gymmanager.app', staff: 'trainer@gymmanager.app', member: 'member@gymmanager.app' };
+      const target = one('SELECT * FROM users WHERE email = ?', DEMO_EMAIL[pathname.split('/').pop()] || '');
       if (!target) return redirect(res, '/login');
       const token = signSession({ uid: target.id, exp: Date.now() + 7 * 86400000 });
       redirect(res, homeFor(target), {
