@@ -1,17 +1,12 @@
 import { adminShell, esc, I, flashBlock } from './layout.js';
-import { money, num, arDate, arShortDate, arDateTime } from '../format.js';
+import { money, num, arDate, arShortDate, arDateTime, clockOf } from '../format.js';
 
 function kpi(label, value, hint = '', tone = '') {
   return `<div class="kpi"><div class="l">${esc(label)}</div><div class="num ${tone}">${value}</div><div class="h">${esc(hint)}</div></div>`;
 }
 
 function clock(d) {
-  const date = new Date(d);
-  const h = date.getHours();
-  const m = String(date.getMinutes()).padStart(2, '0');
-  const suffix = h >= 12 ? 'م' : 'ص';
-  const hh = h > 12 ? h - 12 : h === 0 ? 12 : h;
-  return `${hh}:${m} ${suffix}`;
+  return clockOf(d);
 }
 
 function bars(series, key = 'count', fmt = (v) => num(v)) {
@@ -171,7 +166,7 @@ export function plansPage({ user, plans, flash }) {
       )
       .join('')}
   </div>`;
-  return adminShell({ user, active: '/app/plans', title: 'الخطط', subtitle: 'باقات العضوية وأسعارها', body });
+  return adminShell({ user, active: '/app/plans', title: 'خطط العضوية', subtitle: 'باقات العضوية وأسعارها', body });
 }
 
 export function subscriptionsPage({ user, subs, filter = '', kpis, flash }) {

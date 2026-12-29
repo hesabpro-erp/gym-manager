@@ -75,7 +75,7 @@ export const DICT = {
   "الجمعة": "Friday",
   "السبت": "Saturday",
   "ص": "AM",
-  "م": "m²",
+  "م": "PM",
   "شهر": "month",
   "شهور": "months",
   "شهريًا": "monthly",
@@ -278,6 +278,9 @@ export const DICT = {
   "الموظف المسؤول": "Assigned agent",
   "دلوقتي": "now",
   "منذ": "since",
+  "ادخل النظام": "Open the system",
+  "خطط العضوية": "Membership plans",
+  "خطة تنشيف": "Cutting plan",
   "حصة النهاردة": "classes today",
   "حصة": "Class",
   "احجز الحصة": "Book the class",
@@ -448,7 +451,6 @@ export const DICT = {
   "خطة بطن وأرداف": "Abs and glutes plan",
   "خطة تأهيل": "Rehab plan",
   "خطة تضخيم": "Bulking plan",
-  "خطة تنشيف": "Cutting plan",
   "خطة قوة": "Strength plan",
   "خطة لياقة عامة": "General fitness plan",
   "المدرب": "Trainer",
@@ -693,6 +695,8 @@ function applyPattern(core) {
 // sentence in the dictionary wins over its individual words.
 function translateText(text) {
   if (!AR.test(text)) return text;
+  // A clock time is a number plus a meridiem, not a word to translate.
+  if (/^\s*\d{1,2}:\d{2}(\s*(AM|PM|[\u0645\u0635]))?\s*$/.test(text)) return text;
   const lead = (text.match(/^\s*/) || [''])[0];
   const tail = (text.match(/\s*$/) || [''])[0];
   const core = text.trim();

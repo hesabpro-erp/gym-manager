@@ -1734,3 +1734,25 @@ html[dir="ltr"] .side-nav a { flex-direction: row; }
 @media (max-width: 1340px) {
   .grid-2 { grid-template-columns: 1fr; }
 }
+
+/* On the green hero the primary action carries a solid white surface and the
+   secondary one is white text on a white outline, so both stay readable. */
+.hero .btn {
+  background: #fff;
+  color: var(--green-dark, #2f4a0c);
+  border-color: #fff;
+  font-weight: 800;
+}
+.hero .btn:hover { background: #eef6e2; }
+.hero .btn-ghost, .hero .btn-outline {
+  background: transparent;
+  color: #fff;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  font-weight: 700;
+}
+.hero .btn-ghost:hover, .hero .btn-outline:hover { background: rgba(255, 255, 255, 0.14); }
+
+/* At tablet width the phone column keeps one line instead of splitting a number. */
+@media (max-width: 820px) {
+  table.data td[dir="ltr"] { white-space: nowrap; font-size: 12.5px; }
+}

@@ -181,7 +181,7 @@ export function publicFooter() {
 const NAV = [
   ['/app', 'لوحة التحكم', 'home'],
   ['/app/members', 'الأعضاء', 'users'],
-  ['/app/plans', 'الخطط', 'card'],
+  ['/app/plans', 'خطط العضوية', 'card'],
   ['/app/subscriptions', 'الاشتراكات', 'calendar'],
   ['/app/attendance', 'الحضور', 'clock'],
   ['/app/classes', 'الحصص', 'list'],

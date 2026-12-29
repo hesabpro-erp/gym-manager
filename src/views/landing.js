@@ -1,5 +1,5 @@
 import { doc, esc, publicNav, publicFooter, I } from './layout.js';
-import { money, num, arShortDate } from '../format.js';
+import { money, num, arShortDate, clockOf } from '../format.js';
 import { t as tr } from '../i18n.js';
 
 const PHOTO_BY_CLASS = {
@@ -14,12 +14,7 @@ const PHOTO_BY_CLASS = {
 };
 
 function clock(d) {
-  const date = new Date(d);
-  const h = date.getHours();
-  const m = String(date.getMinutes()).padStart(2, '0');
-  const suffix = h >= 12 ? 'م' : 'ص';
-  const hh = h > 12 ? h - 12 : h === 0 ? 12 : h;
-  return `${hh}:${m} ${suffix}`;
+  return clockOf(d);
 }
 
 function heroBars(series) {
@@ -46,7 +41,7 @@ export function landingPage({ kpis, series, classes, plans, trainers }) {
         <h1>ابدأ رحلتك واحنا معاك</h1>
         <p>نظام سهل وسريع على الكمبيوتر والموبايل، بالعربي والإنجليزي.</p>
         <div class="hero-actions">
-          <a class="btn" href="/login">جرّب دلوقتي</a>
+          <a class="btn" href="/login">ادخل النظام</a>
           <a class="btn btn-ghost" href="#classes">شاهد الحصص</a>
         </div>
       </div>

@@ -81,6 +81,15 @@ export function todayIso(offset = 0) {
   return `${d.getFullYear()}-${m}-${day}`;
 }
 
+// A Date or an ISO string -> "6:00 م" / "6:00 PM". Times are formatted here and
+// never pass through the dictionary.
+export function clockOf(input) {
+  const d = new Date(input);
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return arClock(`${hh}:${mm}`);
+}
+
 // 18:00 -> "6 م" / "6 PM"
 export function arClock(time) {
   const raw = String(time);

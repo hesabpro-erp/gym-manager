@@ -1,13 +1,8 @@
 import { doc, esc, I } from './layout.js';
-import { money, num, arShortDate } from '../format.js';
+import { money, num, arShortDate, clockOf } from '../format.js';
 
 function clock(d) {
-  const date = new Date(d);
-  const h = date.getHours();
-  const m = String(date.getMinutes()).padStart(2, '0');
-  const suffix = h >= 12 ? 'م' : 'ص';
-  const hh = h > 12 ? h - 12 : h === 0 ? 12 : h;
-  return `${hh}:${m} ${suffix}`;
+  return clockOf(d);
 }
 
 function shell({ title, subtitle, body, user, active = 'home', home = '/m/member' }) {
