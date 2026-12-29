@@ -668,6 +668,13 @@ function resolve(value, count) {
 }
 
 // t() for server code that builds a string outside a template.
+// The English a reader sees for a stored string, whatever the current language:
+// search compares against it so a row is findable by what it prints.
+export function englishText(value) {
+  const text = String(value == null ? '' : value);
+  return AR.test(text) ? translateText(text) : text;
+}
+
 export function t(key, count) {
   const table = DICT[LANG] || DICT.ar;
   const hit = resolve(table[key], count);

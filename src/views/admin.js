@@ -134,7 +134,7 @@ export function membersPage({ user, members, statuses, plans, status = '', flash
     ${statuses.map((s) => `<a class="chip${status === s.status ? ' on' : ''}" href="/app/members?status=${encodeURIComponent(s.status)}">${esc(s.status)} · ${num(s.n)}</a>`).join('')}
   </div>
   <div class="card">
-    <div class="card-head"><h3>الأعضاء</h3><span class="chip">${num(members.length)} في الصفحة</span></div>
+    <div class="card-head"><h3>الأعضاء</h3><span class="chip">${num(members.length)}${members.total != null ? ` من ${num(members.total)}` : ''} في الصفحة</span></div>
     <div class="table-wrap">
       <table class="data">
         <thead><tr><th>الاسم</th><th>الموبايل</th><th>المدينة</th><th>الخطة</th><th>الاشتراك ينتهي</th><th>الحالة</th><th>تاريخ الانضمام</th><th></th></tr></thead>
@@ -191,6 +191,7 @@ export function subscriptionsPage({ user, subs, filter = '', kpis, flash }) {
     <a class="chip${filter === 'soon' ? ' on' : ''}" href="/app/subscriptions?filter=soon">تجديد خلال 14 يوم · ${num(kpis.renewals)}</a>
   </div>
   <div class="card">
+    <div class="card-head"><h3>الاشتراكات</h3><span class="chip">${num(subs.length)}${subs.total != null ? ` من ${num(subs.total)}` : ''}</span></div>
     <div class="table-wrap">
       <table class="data">
         <thead><tr><th>العضو</th><th>الخطة</th><th>يبدأ</th><th>ينتهي</th><th>القيمة</th><th>الحالة</th></tr></thead>
@@ -234,7 +235,7 @@ export function attendancePage({ user, rows, hours, methods, kpis, flash }) {
   </div>
   <div class="grid-2" style="margin-top:16px;align-items:start">
     <div class="card">
-      <div class="card-head"><h3>سجل الحضور</h3><span class="chip">${num(rows.length)} تسجيل</span></div>
+      <div class="card-head"><h3>سجل الحضور</h3><span class="chip">${num(rows.length)}${rows.total != null ? ` من ${num(rows.total)}` : ''} تسجيل</span></div>
       <div class="table-wrap">
         <table class="data">
           <thead><tr><th>العضو</th><th>الخطة</th><th>الدخول</th><th>الخروج</th><th>الطريقة</th></tr></thead>
@@ -270,7 +271,7 @@ export function attendancePage({ user, rows, hours, methods, kpis, flash }) {
 export function classesPage({ user, rows, flash }) {
   const body = `${flashBlock(flash)}
   <div class="card">
-    <div class="card-head"><h3>جدول الحصص</h3><span class="chip">${num(rows.length)} حصة قادمة</span></div>
+    <div class="card-head"><h3>جدول الحصص</h3><span class="chip">${num(rows.length)}${rows.total != null ? ` من ${num(rows.total)}` : ''} حصة قادمة</span></div>
     <div class="table-wrap">
       <table class="data">
         <thead><tr><th>الحصة</th><th>المدرب</th><th>القاعة</th><th>الموعد</th><th>المستوى</th><th>الحجز</th></tr></thead>
@@ -331,7 +332,7 @@ export function paymentsPage({ user, rows, methods, kpis, flash }) {
   </div>
   <div class="grid-2" style="margin-top:16px;align-items:start">
     <div class="card">
-      <div class="card-head"><h3>آخر المدفوعات</h3><span class="chip">${num(rows.length)} عملية</span></div>
+      <div class="card-head"><h3>آخر المدفوعات</h3><span class="chip">${num(rows.length)}${rows.total != null ? ` من ${num(rows.total)}` : ''} عملية</span></div>
       <div class="table-wrap">
         <table class="data">
           <thead><tr><th>الفاتورة</th><th>العضو</th><th>القيمة</th><th>الطريقة</th><th>التاريخ</th><th>الحالة</th></tr></thead>

@@ -63,21 +63,18 @@ export function recentCheckins(limit = 6) {
 }
 
 export function membersList(limit = 40, status = '') {
-  if (status) {
-    return all(
-      `SELECT m.*, p.name AS plan_name, p.price AS plan_price,
-        (SELECT max(ends_at) FROM subscriptions s WHERE s.member_id = m.id) AS ends_at
-       FROM members m JOIN plans p ON p.id = m.plan_id WHERE m.status = ? ORDER BY m.joined_at DESC LIMIT ?`,
-      status,
-      limit
-    );
-  }
-  return all(
+  const where = status ? 'WHERE m.status = ?' : '';
+  const params = status ? [status] : [];
+  const rows = all(
     `SELECT m.*, p.name AS plan_name, p.price AS plan_price,
       (SELECT max(ends_at) FROM subscriptions s WHERE s.member_id = m.id) AS ends_at
-     FROM members m JOIN plans p ON p.id = m.plan_id ORDER BY m.joined_at DESC LIMIT ?`,
+     FROM members m JOIN plans p ON p.id = m.plan_id ${where} ORDER BY m.joined_at DESC LIMIT ?`,
+    ...params,
     limit
   );
+  // The page says how many members match the filter, not just how many it printed.
+  rows.total = one(`SELECT count(*) AS n FROM members m JOIN plans p ON p.id = m.plan_id ${where}`, ...params).n;
+  return rows;
 }
 
 export function memberStatuses() {
@@ -105,18 +102,20 @@ export function subscriptionsList(limit = 40, filter = '') {
   const params = filter === 'soon'
     ? [isoOf(localDay(0)), isoOf(new Date(localDay(0).getTime() + 14 * DAY)), limit]
     : [limit];
-  return all(
+  const rows = all(
     `SELECT s.*, m.name AS member_name, m.phone, p.name AS plan_name
      FROM subscriptions s JOIN members m ON m.id = s.member_id JOIN plans p ON p.id = s.plan_id
      ${where} ORDER BY s.ends_at ASC LIMIT ?`,
     ...params
   );
+  rows.total = one(`SELECT count(*) AS n FROM subscriptions s JOIN members m ON m.id = s.member_id JOIN plans p ON p.id = s.plan_id ${where}`, ...params.slice(0, -1)).n;
+  return rows;
 }
 
 export function attendanceList(limit = 50, dayOffset = 0) {
   const from = localDay(dayOffset);
   const to = localDay(dayOffset + 1);
-  return all(
+  const rows = all(
     `SELECT a.*, m.name AS member_name, m.phone, p.name AS plan_name
      FROM attendance a JOIN members m ON m.id = a.member_id JOIN plans p ON p.id = m.plan_id
      WHERE a.checked_in_at >= ? AND a.checked_in_at < ? ORDER BY a.checked_in_at DESC LIMIT ?`,
@@ -124,6 +123,8 @@ export function attendanceList(limit = 50, dayOffset = 0) {
     isoOf(to),
     limit
   );
+  rows.total = one('SELECT count(*) AS n FROM attendance a WHERE a.checked_in_at >= ? AND a.checked_in_at < ?', isoOf(from), isoOf(to)).n;
+  return rows;
 }
 
 export function attendanceByHour(dayOffset = 0) {
@@ -148,12 +149,14 @@ export function methodBreakdown() {
 }
 
 export function classesList(limit = 40, fromOffset = 0) {
-  return all(
+  const rows = all(
     `SELECT c.*, (SELECT count(*) FROM class_bookings b WHERE b.class_id = c.id AND b.status = 'مؤكد') AS booked
      FROM classes c WHERE c.starts_at >= ? ORDER BY c.starts_at LIMIT ?`,
     isoOf(localDay(fromOffset)),
     limit
   );
+  rows.total = one('SELECT count(*) AS n FROM classes c WHERE c.starts_at >= ?', isoOf(localDay(fromOffset))).n;
+  return rows;
 }
 
 export function trainersList() {
@@ -173,19 +176,16 @@ export function workoutsList(limit = 30) {
 }
 
 export function paymentsList(limit = 40, method = '') {
-  if (method) {
-    return all(
-      `SELECT p.*, m.name AS member_name FROM payments p JOIN members m ON m.id = p.member_id
-       WHERE p.method = ? ORDER BY p.paid_at DESC LIMIT ?`,
-      method,
-      limit
-    );
-  }
-  return all(
+  const where = method ? 'WHERE p.method = ?' : '';
+  const params = method ? [method] : [];
+  const rows = all(
     `SELECT p.*, m.name AS member_name FROM payments p JOIN members m ON m.id = p.member_id
-     ORDER BY p.paid_at DESC LIMIT ?`,
+     ${where} ORDER BY p.paid_at DESC LIMIT ?`,
+    ...params,
     limit
   );
+  rows.total = one(`SELECT count(*) AS n FROM payments p ${where}`, ...params).n;
+  return rows;
 }
 
 export function paymentMethods() {
