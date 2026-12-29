@@ -62,15 +62,16 @@ export function recentCheckins(limit = 6) {
   );
 }
 
-export function membersList(limit = 40, status = '') {
+export function membersList(limit = 40, status = '', offset = 0) {
   const where = status ? 'WHERE m.status = ?' : '';
   const params = status ? [status] : [];
   const rows = all(
     `SELECT m.*, p.name AS plan_name, p.price AS plan_price,
       (SELECT max(ends_at) FROM subscriptions s WHERE s.member_id = m.id) AS ends_at
-     FROM members m JOIN plans p ON p.id = m.plan_id ${where} ORDER BY m.joined_at DESC LIMIT ?`,
+     FROM members m JOIN plans p ON p.id = m.plan_id ${where} ORDER BY m.joined_at DESC LIMIT ? OFFSET ?`,
     ...params,
-    limit
+    limit,
+    offset
   );
   // The page says how many members match the filter, not just how many it printed.
   rows.total = one(`SELECT count(*) AS n FROM members m JOIN plans p ON p.id = m.plan_id ${where}`, ...params).n;
@@ -95,7 +96,7 @@ export function planBreakdown() {
   );
 }
 
-export function subscriptionsList(limit = 40, filter = '') {
+export function subscriptionsList(limit = 40, filter = '', offset = 0) {
   const where = filter === 'soon'
     ? "WHERE s.status = 'نشط' AND s.ends_at >= ? AND s.ends_at < ?"
     : '';
@@ -105,23 +106,25 @@ export function subscriptionsList(limit = 40, filter = '') {
   const rows = all(
     `SELECT s.*, m.name AS member_name, m.phone, p.name AS plan_name
      FROM subscriptions s JOIN members m ON m.id = s.member_id JOIN plans p ON p.id = s.plan_id
-     ${where} ORDER BY s.ends_at ASC LIMIT ?`,
-    ...params
+     ${where} ORDER BY s.ends_at ASC LIMIT ? OFFSET ?`,
+    ...params,
+    offset
   );
   rows.total = one(`SELECT count(*) AS n FROM subscriptions s JOIN members m ON m.id = s.member_id JOIN plans p ON p.id = s.plan_id ${where}`, ...params.slice(0, -1)).n;
   return rows;
 }
 
-export function attendanceList(limit = 50, dayOffset = 0) {
+export function attendanceList(limit = 50, dayOffset = 0, offset = 0) {
   const from = localDay(dayOffset);
   const to = localDay(dayOffset + 1);
   const rows = all(
     `SELECT a.*, m.name AS member_name, m.phone, p.name AS plan_name
      FROM attendance a JOIN members m ON m.id = a.member_id JOIN plans p ON p.id = m.plan_id
-     WHERE a.checked_in_at >= ? AND a.checked_in_at < ? ORDER BY a.checked_in_at DESC LIMIT ?`,
+     WHERE a.checked_in_at >= ? AND a.checked_in_at < ? ORDER BY a.checked_in_at DESC LIMIT ? OFFSET ?`,
     isoOf(from),
     isoOf(to),
-    limit
+    limit,
+    offset
   );
   rows.total = one('SELECT count(*) AS n FROM attendance a WHERE a.checked_in_at >= ? AND a.checked_in_at < ?', isoOf(from), isoOf(to)).n;
   return rows;
@@ -148,12 +151,13 @@ export function methodBreakdown() {
   return all("SELECT method, count(*) AS n FROM attendance WHERE checked_in_at >= ? GROUP BY method ORDER BY n DESC", isoOf(new Date(Date.now() - 30 * DAY)));
 }
 
-export function classesList(limit = 40, fromOffset = 0) {
+export function classesList(limit = 40, fromOffset = 0, offset = 0) {
   const rows = all(
     `SELECT c.*, (SELECT count(*) FROM class_bookings b WHERE b.class_id = c.id AND b.status = 'مؤكد') AS booked
-     FROM classes c WHERE c.starts_at >= ? ORDER BY c.starts_at LIMIT ?`,
+     FROM classes c WHERE c.starts_at >= ? ORDER BY c.starts_at LIMIT ? OFFSET ?`,
     isoOf(localDay(fromOffset)),
-    limit
+    limit,
+    offset
   );
   rows.total = one('SELECT count(*) AS n FROM classes c WHERE c.starts_at >= ?', isoOf(localDay(fromOffset))).n;
   return rows;
@@ -175,14 +179,15 @@ export function workoutsList(limit = 30) {
   );
 }
 
-export function paymentsList(limit = 40, method = '') {
+export function paymentsList(limit = 40, method = '', offset = 0) {
   const where = method ? 'WHERE p.method = ?' : '';
   const params = method ? [method] : [];
   const rows = all(
     `SELECT p.*, m.name AS member_name FROM payments p JOIN members m ON m.id = p.member_id
-     ${where} ORDER BY p.paid_at DESC LIMIT ?`,
+     ${where} ORDER BY p.paid_at DESC LIMIT ? OFFSET ?`,
     ...params,
-    limit
+    limit,
+    offset
   );
   rows.total = one(`SELECT count(*) AS n FROM payments p ${where}`, ...params).n;
   return rows;

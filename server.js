@@ -322,9 +322,14 @@ async function handleRequest(req, res) {
 
       if (pathname === '/app/members') {
         const status = url.searchParams.get('status') || '';
+        let page = Math.max(1, Number(url.searchParams.get('page') || 1));
+        const pageSize = 60;
+        let memberRows = q.membersList(pageSize, status, (page - 1) * pageSize);
+        const lastPage = Math.max(1, Math.ceil((memberRows.total || 0) / pageSize));
+        if (page > lastPage) { page = lastPage; memberRows = q.membersList(pageSize, status, (page - 1) * pageSize); }
         sendHtml(res, admin.membersPage({
           user,
-          members: q.membersList(60, status),
+          members: memberRows, page, pageSize,
           statuses: q.memberStatuses(),
           plans: q.plans(),
           status,
@@ -341,9 +346,14 @@ async function handleRequest(req, res) {
 
       if (pathname === '/app/subscriptions') {
         const filter = url.searchParams.get('filter') || '';
+        let page = Math.max(1, Number(url.searchParams.get('page') || 1));
+        const pageSize = 60;
+        let subRows = q.subscriptionsList(pageSize, filter, (page - 1) * pageSize);
+        const lastPage = Math.max(1, Math.ceil((subRows.total || 0) / pageSize));
+        if (page > lastPage) { page = lastPage; subRows = q.subscriptionsList(pageSize, filter, (page - 1) * pageSize); }
         sendHtml(res, admin.subscriptionsPage({
           user,
-          subs: q.subscriptionsList(60, filter),
+          subs: subRows, page, pageSize,
           filter,
           kpis: q.kpis(),
           flash: msg,
@@ -352,9 +362,14 @@ async function handleRequest(req, res) {
       }
 
       if (pathname === '/app/attendance') {
+        let page = Math.max(1, Number(url.searchParams.get('page') || 1));
+        const pageSize = 60;
+        let attRows = q.attendanceList(pageSize, 0, (page - 1) * pageSize);
+        const lastPage = Math.max(1, Math.ceil((attRows.total || 0) / pageSize));
+        if (page > lastPage) { page = lastPage; attRows = q.attendanceList(pageSize, 0, (page - 1) * pageSize); }
         sendHtml(res, admin.attendancePage({
           user,
-          rows: q.attendanceList(60),
+          rows: attRows, page, pageSize,
           hours: q.attendanceByHour(),
           methods: q.methodBreakdown(),
           kpis: q.kpis(),
@@ -364,7 +379,12 @@ async function handleRequest(req, res) {
       }
 
       if (pathname === '/app/classes') {
-        sendHtml(res, admin.classesPage({ user, rows: q.classesList(60), flash: msg }));
+        let page = Math.max(1, Number(url.searchParams.get('page') || 1));
+        const pageSize = 60;
+        let classRows = q.classesList(pageSize, 0, (page - 1) * pageSize);
+        const lastPage = Math.max(1, Math.ceil((classRows.total || 0) / pageSize));
+        if (page > lastPage) { page = lastPage; classRows = q.classesList(pageSize, 0, (page - 1) * pageSize); }
+        sendHtml(res, admin.classesPage({ user, rows: classRows, page, pageSize, flash: msg }));
         return;
       }
 
@@ -374,9 +394,14 @@ async function handleRequest(req, res) {
       }
 
       if (pathname === '/app/payments') {
+        let page = Math.max(1, Number(url.searchParams.get('page') || 1));
+        const pageSize = 50;
+        let payRows = q.paymentsList(pageSize, '', (page - 1) * pageSize);
+        const lastPage = Math.max(1, Math.ceil((payRows.total || 0) / pageSize));
+        if (page > lastPage) { page = lastPage; payRows = q.paymentsList(pageSize, '', (page - 1) * pageSize); }
         sendHtml(res, admin.paymentsPage({
           user,
-          rows: q.paymentsList(50),
+          rows: payRows, page, pageSize,
           methods: q.paymentMethods(),
           kpis: q.kpis(),
           flash: msg,

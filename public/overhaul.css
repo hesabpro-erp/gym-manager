@@ -213,3 +213,11 @@ table.data td { font-size: 14px; }
   .content { padding: var(--s-6) var(--s-7) var(--s-8); }
   .hero-inner { min-height: 460px; }
 }
+
+/* Phones: the stacked card layout needs the table's desktop minimum gone, or the
+   table keeps its 640px width inside a 332px card and scrolls sideways while the
+   rows are already stacked. */
+@media (max-width: 720px) {
+  table.data { min-width: 0; }
+  .table-wrap { overflow-x: visible; margin: 0; padding: 0; }
+}

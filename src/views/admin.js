@@ -1,3 +1,4 @@
+import { unit } from '../plural.js';
 import { adminShell, esc, I, flashBlock } from './layout.js';
 import { isEn } from '../i18n.js';
 import { money, num, cur, arDate, arShortDate, arDateTime, clockOf, tickDate, monthLabel } from '../format.js';
@@ -115,7 +116,42 @@ export function dashboardPage({ user, kpis, series, classes, checkins, renewals,
   return adminShell({ user, active: '/app', title: 'لوحة التحكم', subtitle: 'ملخص الجيم — فرع أسيوط', body });
 }
 
-export function membersPage({ user, members, statuses, plans, status = '', flash, error = '' }) {
+// One pager for every list: previous, next, the page and the number of pages,
+// carrying the filters and the language so page 3 of a filtered list stays filtered.
+function pager({ page = 1, pageSize = 20, total = 0, filters = {}, base = '' }) {
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  if (pages <= 1) return '';
+  const link = (target) => {
+    const qs = new URLSearchParams();
+    for (const [key, value] of Object.entries(filters)) if (value) qs.set(key, value);
+    if (target > 1) qs.set('page', String(target));
+    if (isEn()) qs.set('lang', 'en');
+    const q = qs.toString();
+    return q ? `${base}?${q}` : base;
+  };
+  const prev = page > 1
+    ? `<a class="btn btn-sm btn-outline" href="${link(page - 1)}">${isEn() ? 'Previous' : 'السابق'}</a>`
+    : `<span class="btn btn-sm btn-outline" aria-disabled="true" style="opacity:.45;pointer-events:none">${isEn() ? 'Previous' : 'السابق'}</span>`;
+  const next = page < pages
+    ? `<a class="btn btn-sm btn-outline" href="${link(page + 1)}">${isEn() ? 'Next' : 'التالي'}</a>`
+    : `<span class="btn btn-sm btn-outline" aria-disabled="true" style="opacity:.45;pointer-events:none">${isEn() ? 'Next' : 'التالي'}</span>`;
+  const label = isEn() ? `Page ${num(page)} of ${num(pages)}` : `صفحة ${num(page)} من ${num(pages)}`;
+  return `<div class="pager" style="display:flex;gap:10px;align-items:center;justify-content:center;padding:14px 0">${prev}<span class="muted">${label}</span>${next}</div>`;
+}
+
+function resultCount(rows) {
+  const total = rows.total == null ? rows.length : rows.total;
+  return isEn() ? `showing ${num(rows.length)} of ${num(total)}` : `بتعرض ${num(rows.length)} من ${num(total)}`;
+}
+
+function totalTitle(rows, forms) {
+  const total = rows.total == null ? rows.length : rows.total;
+  const word = unit(total, { ...forms, english: isEn() });
+  // The dual already means two, so it stands on its own in Arabic.
+  return total === 2 && !isEn() ? word : `${num(total)} ${word}`;
+}
+
+export function membersPage({ user, members, statuses, plans, status = '', flash, error = '', page = 1, pageSize = 60 }) {
   const body = `${flashBlock(flash, error)}
   <div class="card">
     <div class="card-head"><h3>إضافة عضو</h3></div>
@@ -134,7 +170,7 @@ export function membersPage({ user, members, statuses, plans, status = '', flash
     ${statuses.map((s) => `<a class="chip${status === s.status ? ' on' : ''}" href="/app/members?status=${encodeURIComponent(s.status)}">${esc(s.status)} · ${num(s.n)}</a>`).join('')}
   </div>
   <div class="card">
-    <div class="card-head"><h3>الأعضاء</h3><span class="chip">${num(members.length)}${members.total != null ? ` من ${num(members.total)}` : ''} في الصفحة</span></div>
+    <div class="card-head"><h3>الأعضاء · ${esc(totalTitle(members, { one: 'عضو', two: 'عضوان', few: 'أعضاء', many: 'عضو', enOne: 'member', enMany: 'members' }))}</h3><span class="chip">${esc(resultCount(members))}</span></div>
     <div class="table-wrap">
       <table class="data">
         <thead><tr><th>الاسم</th><th>الموبايل</th><th>المدينة</th><th>الخطة</th><th>الاشتراك ينتهي</th><th>الحالة</th><th>تاريخ الانضمام</th><th></th></tr></thead>
@@ -156,6 +192,7 @@ export function membersPage({ user, members, statuses, plans, status = '', flash
         </tbody>
       </table>
     </div>
+    ${pager({ page, pageSize, total: members.total || members.length, filters: {}, base: '/app/members' })}
   </div>`;
   return adminShell({ user, active: '/app/members', title: 'الأعضاء', subtitle: 'كل عضويات الجيم وبياناتها', body });
 }
@@ -184,14 +221,14 @@ export function plansPage({ user, plans, flash }) {
   return adminShell({ user, active: '/app/plans', title: 'خطط العضوية', subtitle: 'باقات العضوية وأسعارها', body });
 }
 
-export function subscriptionsPage({ user, subs, filter = '', kpis, flash }) {
+export function subscriptionsPage({ user, subs, filter = '', kpis, flash, page = 1, pageSize = 60 }) {
   const body = `${flashBlock(flash)}
   <div class="filters">
     <a class="chip${filter === 'soon' ? '' : ' on'}" href="/app/subscriptions">كل الاشتراكات</a>
     <a class="chip${filter === 'soon' ? ' on' : ''}" href="/app/subscriptions?filter=soon">تجديد خلال 14 يوم · ${num(kpis.renewals)}</a>
   </div>
   <div class="card">
-    <div class="card-head"><h3>الاشتراكات</h3><span class="chip">${num(subs.length)}${subs.total != null ? ` من ${num(subs.total)}` : ''}</span></div>
+    <div class="card-head"><h3>الاشتراكات · ${esc(totalTitle(subs, { one: 'اشتراك', two: 'اشتراكان', few: 'اشتراكات', many: 'اشتراك', enOne: 'subscription', enMany: 'subscriptions' }))}</h3><span class="chip">${esc(resultCount(subs))}</span></div>
     <div class="table-wrap">
       <table class="data">
         <thead><tr><th>العضو</th><th>الخطة</th><th>يبدأ</th><th>ينتهي</th><th>القيمة</th><th>الحالة</th></tr></thead>
@@ -211,11 +248,12 @@ export function subscriptionsPage({ user, subs, filter = '', kpis, flash }) {
         </tbody>
       </table>
     </div>
+    ${pager({ page, pageSize, total: subs.total || subs.length, filters: {}, base: '/app/subscriptions' })}
   </div>`;
   return adminShell({ user, active: '/app/subscriptions', title: 'الاشتراكات', subtitle: 'مدة كل اشتراك وتاريخ تجديده', body });
 }
 
-export function attendancePage({ user, rows, hours, methods, kpis, flash }) {
+export function attendancePage({ user, rows, hours, methods, kpis, flash, page = 1, pageSize = 60 }) {
   const maxHour = Math.max(...hours.map((h) => h.n), 1);
   const body = `${flashBlock(flash)}
   <div class="kpi-grid">
@@ -235,7 +273,7 @@ export function attendancePage({ user, rows, hours, methods, kpis, flash }) {
   </div>
   <div class="grid-2" style="margin-top:16px;align-items:start">
     <div class="card">
-      <div class="card-head"><h3>سجل الحضور</h3><span class="chip">${num(rows.length)}${rows.total != null ? ` من ${num(rows.total)}` : ''} تسجيل</span></div>
+      <div class="card-head"><h3>سجل الحضور · ${esc(totalTitle(rows, { one: 'تسجيل', two: 'تسجيلان', few: 'تسجيلات', many: 'تسجيل', enOne: 'check-in', enMany: 'check-ins' }))}</h3><span class="chip">${esc(resultCount(rows))}</span></div>
       <div class="table-wrap">
         <table class="data">
           <thead><tr><th>العضو</th><th>الخطة</th><th>الدخول</th><th>الخروج</th><th>الطريقة</th></tr></thead>
@@ -264,14 +302,15 @@ export function attendancePage({ user, rows, hours, methods, kpis, flash }) {
         )
         .join('')}
     </div>
+    ${pager({ page, pageSize, total: rows.total || rows.length, filters: {}, base: '/app/attendance' })}
   </div>`;
   return adminShell({ user, active: '/app/attendance', title: 'الحضور', subtitle: 'تسجيل الدخول والخروج اليومي', body });
 }
 
-export function classesPage({ user, rows, flash }) {
+export function classesPage({ user, rows, flash, page = 1, pageSize = 60 }) {
   const body = `${flashBlock(flash)}
   <div class="card">
-    <div class="card-head"><h3>جدول الحصص</h3><span class="chip">${num(rows.length)}${rows.total != null ? ` من ${num(rows.total)}` : ''} حصة قادمة</span></div>
+    <div class="card-head"><h3>جدول الحصص · ${esc(totalTitle(rows, { one: 'حصة', two: 'حصتان', few: 'حصص', many: 'حصة', enOne: 'class', enMany: 'classes' }))}</h3><span class="chip">${esc(resultCount(rows))}</span></div>
     <div class="table-wrap">
       <table class="data">
         <thead><tr><th>الحصة</th><th>المدرب</th><th>القاعة</th><th>الموعد</th><th>المستوى</th><th>الحجز</th></tr></thead>
@@ -291,6 +330,7 @@ export function classesPage({ user, rows, flash }) {
         </tbody>
       </table>
     </div>
+    ${pager({ page, pageSize, total: rows.total || rows.length, filters: {}, base: '/app/classes' })}
   </div>`;
   return adminShell({ user, active: '/app/classes', title: 'الحصص', subtitle: 'جدول الحصص الجماعية والقاعات', body });
 }
@@ -323,7 +363,7 @@ export function workoutsPage({ user, rows, flash }) {
   return adminShell({ user, active: '/app/workouts', title: 'التمارين', subtitle: 'خطط التدريب المخصصة للأعضاء', body });
 }
 
-export function paymentsPage({ user, rows, methods, kpis, flash }) {
+export function paymentsPage({ user, rows, methods, kpis, flash, page = 1, pageSize = 50 }) {
   const body = `${flashBlock(flash)}
   <div class="kpi-grid">
     ${kpi('إيراد الشهر', money(kpis.revenueMonth), 'مدفوعات محصّلة')}
@@ -332,7 +372,7 @@ export function paymentsPage({ user, rows, methods, kpis, flash }) {
   </div>
   <div class="grid-2" style="margin-top:16px;align-items:start">
     <div class="card">
-      <div class="card-head"><h3>آخر المدفوعات</h3><span class="chip">${num(rows.length)}${rows.total != null ? ` من ${num(rows.total)}` : ''} عملية</span></div>
+      <div class="card-head"><h3>آخر المدفوعات · ${esc(totalTitle(rows, { one: 'عملية', two: 'عمليتان', few: 'عمليات', many: 'عملية', enOne: 'payment', enMany: 'payments' }))}</h3><span class="chip">${esc(resultCount(rows))}</span></div>
       <div class="table-wrap">
         <table class="data">
           <thead><tr><th>الفاتورة</th><th>العضو</th><th>القيمة</th><th>الطريقة</th><th>التاريخ</th><th>الحالة</th></tr></thead>
@@ -363,6 +403,7 @@ export function paymentsPage({ user, rows, methods, kpis, flash }) {
         )
         .join('')}
     </div>
+    ${pager({ page, pageSize, total: rows.total || rows.length, filters: {}, base: '/app/payments' })}
   </div>`;
   return adminShell({ user, active: '/app/payments', title: 'المدفوعات', subtitle: 'الفواتير وطرق التحصيل', body });
 }
