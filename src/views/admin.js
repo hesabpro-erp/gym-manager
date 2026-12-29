@@ -113,10 +113,10 @@ export function dashboardPage({ user, kpis, series, classes, checkins, renewals,
   return adminShell({ user, active: '/app', title: 'لوحة التحكم', subtitle: 'ملخص الجيم — فرع أسيوط', body });
 }
 
-export function membersPage({ user, members, statuses, plans, status = '', flash }) {
-  const body = `${flashBlock(flash)}
+export function membersPage({ user, members, statuses, plans, status = '', flash, error = '' }) {
+  const body = `${flashBlock(flash, error)}
   <div class="card">
-    <div class="card-head"><h3>إضافة عضو</h3><span class="chip">بيانات حقيقية في قاعدة البيانات</span></div>
+    <div class="card-head"><h3>إضافة عضو</h3></div>
     <form method="post" action="/app/members" class="form-grid">
       <div class="field"><label>الاسم</label><input name="name" required maxlength="80" placeholder="اسم العضو" /></div>
       <div class="field"><label>الموبايل</label><input name="phone" dir="ltr" required maxlength="20" placeholder="0100 000 0000" /></div>

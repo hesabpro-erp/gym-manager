@@ -296,6 +296,7 @@ const server = http.createServer(async (req, res) => {
           plans: q.plans(),
           status,
           flash: msg,
+          error: err,
         }));
         return;
       }

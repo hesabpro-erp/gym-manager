@@ -191,7 +191,8 @@ const NAV = [
   ['/app/admin', 'الإعدادات', 'shield'],
 ];
 
-export function flashBlock(flash) {
+export function flashBlock(flash, error = '') {
+  if (error) return `<div class="alert alert-error">${esc(error)}</div>`;
   return flash ? `<div class="alert alert-ok">${esc(flash)}</div>` : '';
 }
 
