@@ -165,7 +165,7 @@ export function publicFooter() {
     </div>
     <div>
       <h4>الجيم</h4>
-      <ul><li>${esc(brand)}</li><li>${esc(getSetting('address', 'أسيوط، مصر'))}</li><li>${esc(getSetting('support_phone', '0100 662 4488'))}</li></ul>
+      <ul><li>${esc(brand)}</li><li>${esc(getSetting('address', 'أسيوط، مصر'))}</li><li><span dir="ltr">${esc(getSetting('support_phone', '0100 662 4488'))}</span></li></ul>
     </div>
     <div>
       <h4>الدعم</h4>

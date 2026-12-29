@@ -6,9 +6,9 @@ export function loginPage({ kpis, error = '', next = '' }) {
   <div class="auth-side">
     <div>
       <div style="margin-bottom:26px">${brandLockup({ size: 38, tone: 'light' })}</div>
-      <h2 style="font-size:30px;line-height:1.5;margin:0 0 12px">ابدأ رحلتك واحنا معاك</h2>
-      <p style="color:#d9e8bd;line-height:2;margin:0 0 26px">عضويات، اشتراكات، حضور، حصص، ومدفوعات، كله في مكان واحد.</p>
-      <div class="stat-line" style="border-color:#5b8c1a;color:#fff"><b>${num(kpis.members)}</b><span style="color:#e4efd1">عضو في الجيم</span></div>
+      <h2 style="font-size:30px;line-height:1.5;margin:0 0 12px">إدارة الجيم كله من مكان واحد</h2>
+      <p style="color:#d9e8bd;line-height:2;margin:0 0 26px">العضويات، الاشتراكات، الحضور بالـ QR، الحصص، والمدفوعات، على الكمبيوتر والموبايل.</p>
+      <div class="stat-line" style="border-color:#5b8c1a;color:#fff"><b>${num(kpis.members)}</b><span style="color:#e4efd1">الأعضاء</span></div>
       <div class="stat-line" style="border-color:#5b8c1a;color:#fff"><b>${num(kpis.todayAttendance)}</b><span style="color:#e4efd1">حضور اليوم</span></div>
       <div class="stat-line" style="border-color:#5b8c1a;color:#fff"><b>${money(kpis.revenueMonth)}</b><span style="color:#e4efd1">إيراد الشهر</span></div>
     </div>
@@ -26,10 +26,22 @@ export function loginPage({ kpis, error = '', next = '' }) {
         <button class="btn btn-block" type="submit">دخول</button>
       </form>
       <div class="demo-accounts">
-        <div class="cell-muted" style="font-size:13px;margin-bottom:8px">حسابات تجريبية للعرض</div>
-        <a class="demo-btn" href="/login/demo/admin">${I.user}<span>مدير الجيم</span></a>
-        <a class="demo-btn" href="/login/demo/staff">${I.dumbbell}<span>مدرب</span></a>
-        <a class="demo-btn" href="/login/demo/member">${I.qr}<span>عضو</span></a>
+        <div class="cell-muted" style="font-size:13px;margin-bottom:8px">حسابات تجريبية للعرض، الدخول يشتغل على طول</div>
+        <a class="demo-card" href="/login/demo/admin">
+          <span class="r">${I.user}<span>مدير الجيم</span></span>
+          <span class="c" dir="ltr">admin@gymmanager.app · admin1234</span>
+          <span class="w">كل الشاشات: الأعضاء، الاشتراكات، المدفوعات، التقارير</span>
+        </a>
+        <a class="demo-card" href="/login/demo/staff">
+          <span class="r">${I.dumbbell}<span>مدرب</span></span>
+          <span class="c" dir="ltr">trainer@gymmanager.app · trainer1234</span>
+          <span class="w">حصصه وحضور المتدربين معاه</span>
+        </a>
+        <a class="demo-card" href="/login/demo/member">
+          <span class="r">${I.qr}<span>عضو</span></span>
+          <span class="c" dir="ltr">member@gymmanager.app · member1234</span>
+          <span class="w">تطبيق العضو: اشتراكه وحضوره وحجز الحصص</span>
+        </a>
       </div>
       <p style="margin:18px 0 0;font-size:13px;color:var(--muted)"><a href="/" style="color:#4d7c0f">العودة للرئيسية</a></p>
     </div>

@@ -1,5 +1,5 @@
 import { doc, esc, publicNav, publicFooter, I } from './layout.js';
-import { money, num, arShortDate, clockOf } from '../format.js';
+import { money, num, arShortDate, tickDate, clockOf } from '../format.js';
 import { t as tr } from '../i18n.js';
 
 const PHOTO_BY_CLASS = {
@@ -26,7 +26,8 @@ function heroBars(series) {
           return `<span style="height:${h}%" title="${esc(arShortDate(s.date))} · ${num(s.count)} حضور"></span>`;
         })
         .join('\n      ')}
-    </div>`;
+    </div>
+    <div class="mini-axis"><span>${esc(tickDate(series[0].date))}</span><span>${esc(tickDate(series[Math.floor(series.length / 2)].date))}</span><span>${esc(tickDate(series[series.length - 1].date))}</span></div>`;
 }
 
 export function landingPage({ kpis, series, classes, plans, trainers }) {
@@ -38,8 +39,8 @@ export function landingPage({ kpis, series, classes, plans, trainers }) {
   <section class="hero">
     <div class="hero-inner">
       <div class="hero-copy">
-        <h1>ابدأ رحلتك واحنا معاك</h1>
-        <p>نظام سهل وسريع على الكمبيوتر والموبايل، بالعربي والإنجليزي.</p>
+        <h1>إدارة الجيم كله من مكان واحد</h1>
+        <p>العضويات، الاشتراكات، الحضور بالـ QR، الحصص، والمدفوعات، على الكمبيوتر والموبايل، بالعربي والإنجليزي.</p>
         <div class="hero-actions">
           <a class="btn" href="/login">ادخل النظام</a>
           <a class="btn btn-ghost" href="#classes">شاهد الحصص</a>
@@ -47,7 +48,7 @@ export function landingPage({ kpis, series, classes, plans, trainers }) {
       </div>
       <div class="hero-card">
         <div class="mini-grid">
-          <div class="mini-kpi"><div class="v">${num(kpis.members)}</div><div class="l">عضو</div></div>
+          <div class="mini-kpi"><div class="v">${num(kpis.members)}</div><div class="l">إجمالي الأعضاء</div></div>
           <div class="mini-kpi"><div class="v">${num(kpis.todayAttendance)}</div><div class="l">حضور اليوم</div></div>
           <div class="mini-kpi"><div class="v">${num(kpis.renewals)}</div><div class="l">تجديد قريب</div></div>
         </div>
@@ -112,7 +113,7 @@ export function landingPage({ kpis, series, classes, plans, trainers }) {
         <div>
           <div class="cell-strong">${esc(t.name)}</div>
           <div class="cell-muted">${esc(t.specialty)}</div>
-          <div class="trainer-meta"><span>${esc(String(t.rating))} من 5</span><span>${num(t.clients)} متدرب</span></div>
+          <div class="trainer-meta"><span>${esc(String(t.rating))} من 5</span><span>${num(t.clients)} ${esc(tr(t.clients === 1 ? 'متدرب واحد' : 'متدربين'))}</span></div>
         </div>
       </div>`
         )

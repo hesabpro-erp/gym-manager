@@ -53,6 +53,12 @@ export function arShortDate(input) {
   return `${d.getDate()} ${months()[d.getMonth()]}`;
 }
 
+export function tickDate(input) {
+  const d = new Date(input);
+  const m = months()[d.getMonth()];
+  return `${d.getDate()} ${isEn() ? m.slice(0, 3) : m}`;
+}
+
 export function arDay(input) {
   return days()[new Date(input).getDay()];
 }
