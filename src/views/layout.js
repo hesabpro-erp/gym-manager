@@ -36,6 +36,7 @@ ${body}
 /* ------------------------------------------------------------------ brand */
 
 const BRAND = 'Gym Manager';
+const brandName = () => (getLang() === 'en' ? 'Gym Manager' : 'جيم مانجر');
 
 // One mark, one proportion: used on the landing header, dashboard sidebar,
 // login page and both phone apps.
@@ -55,7 +56,7 @@ export function brandMark(size = 32, { tone = 'dark' } = {}) {
 export function brandLockup({ size = 30, tone = 'dark', href = '/', sub = '' } = {}) {
   return `<a class="brand-lockup${tone === 'light' ? ' on-dark' : ''}" href="${href}">
     ${brandMark(size, { tone })}
-    <span class="brand-text"><span class="brand-name">${BRAND}</span>${sub ? `<span class="brand-sub">${esc(sub)}</span>` : ''}</span>
+    <span class="brand-text"><span class="brand-name">${brandName()}</span>${sub ? `<span class="brand-sub">${esc(sub)}</span>` : ''}</span>
   </a>`;
 }
 
@@ -172,7 +173,7 @@ export function publicFooter() {
       <ul><li>دليل الاستخدام</li><li>الأسئلة الشائعة</li><li>سياسة الإلغاء</li></ul>
     </div>
   </div>
-  <div class="note">© 2026 ${esc(brand)} · ${esc(getSetting('footer_note', 'كل الحقوق محفوظة.'))}</div>
+  <div class="note">© 2026 ${esc(brand)} · كل الحقوق محفوظة.</div>
 </footer>`;
 }
 
