@@ -84,6 +84,11 @@ export function tickDate(input) {
   return `${z.d} ${isEn() ? m.slice(0, 3) : m}`;
 }
 
+export function monthLabel(input) {
+  const z = zoneParts(input);
+  return z ? months()[z.m - 1] : '—';
+}
+
 export function arDay(input) {
   const z = zoneParts(input);
   return z ? days()[z.wd] : '';

@@ -1,6 +1,6 @@
 import { adminShell, esc, I, flashBlock } from './layout.js';
 import { isEn } from '../i18n.js';
-import { money, num, cur, arDate, arShortDate, arDateTime, clockOf } from '../format.js';
+import { money, num, cur, arDate, arShortDate, arDateTime, clockOf, tickDate, monthLabel } from '../format.js';
 
 // Numbers, money and ranges are isolated so bidi cannot move separators or the
 // currency run. Never put Arabic words inside these spans.
@@ -15,16 +15,18 @@ function clock(d) {
   return clockOf(d);
 }
 
-function bars(series, key = 'count', fmt = (v) => num(v)) {
+function bars(series, key = 'count', fmt = (v) => num(v), mode = 'day') {
   const max = Math.max(...series.map((s) => s[key]), 1);
+  const cap = (d) => (mode === 'month' ? monthLabel(d) : String(new Date(d).getDate()));
+  const tip = (d) => (mode === 'month' ? monthLabel(d) : arShortDate(d));
   return `<div class="chart">
     ${series
       .map((s) => {
         const h = Math.max(4, Math.round((s[key] / max) * 100));
         const d = s.date || s.from;
-        return `<div class="col" title="${esc(arShortDate(d))} · ${esc(fmt(s[key]))}">
+        return `<div class="col" title="${esc(tip(d))} · ${esc(fmt(s[key]))}">
           <div class="bar" style="height:${h}%"></div>
-          <div class="cap">${esc(String(new Date(d).getDate()))}</div>
+          <div class="cap">${esc(cap(d))}</div>
         </div>`;
       })
       .join('')}
@@ -376,11 +378,11 @@ export function reportsPage({ user, kpis, revenue, signups, plans, series, metho
   <div class="grid-2" style="margin-top:16px;align-items:start">
     <div class="card">
       <div class="card-head"><h3>الإيراد الشهري</h3><span class="chip">${money(totalRev)}</span></div>
-      ${bars(revenue, 'total', (v) => money(v))}
+      ${bars(revenue, 'total', (v) => money(v), 'month')}
     </div>
     <div class="card">
       <div class="card-head"><h3>أعضاء جدد</h3><span class="chip">${num(signups.reduce((a, s) => a + s.n, 0))}</span></div>
-      ${bars(signups, 'n')}
+      ${bars(signups, 'n', (v) => num(v), 'month')}
     </div>
   </div>
   <div class="grid-2" style="margin-top:16px;align-items:start">
@@ -411,7 +413,7 @@ export function reportsPage({ user, kpis, revenue, signups, plans, series, metho
       </div>
     </div>
   </div>`;
-  return adminShell({ user, active: '/app/reports', title: 'التقارير', subtitle: 'أرقام حقيقية من قاعدة البيانات', body });
+  return adminShell({ user, active: '/app/reports', title: 'التقارير', subtitle: 'الأداء والإيراد على مدار الشهر', body });
 }
 
 export function adminPage({ user, settings, kpis, users, flash, error }) {
