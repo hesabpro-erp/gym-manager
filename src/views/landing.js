@@ -125,7 +125,7 @@ export function landingPage({ kpis, series, classes, plans, trainers }) {
 ${publicFooter()}`;
 
   return doc({
-    title: 'جيم مانجر · ابدأ رحلتك واحنا معاك',
+    title: 'جيم مانجر · نظام إدارة الجيم',
     description: 'نظام إدارة الجيم بالعربي: عضويات، اشتراكات، حضور، حصص، مدربين ومدفوعات.',
     body,
   });

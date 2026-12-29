@@ -1755,3 +1755,5 @@ html[dir="ltr"] .side-nav a { flex-direction: row; }
 @media (max-width: 820px) {
   table.data td[dir="ltr"] { white-space: nowrap; font-size: 12.5px; }
 }
+
+td.money, th.money, .money { white-space: nowrap; }

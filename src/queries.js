@@ -1,3 +1,4 @@
+import { zoneParts } from './format.js';
 import { one, all, run, getSetting } from './db.js';
 
 export function localDay(offset = 0) {
@@ -135,7 +136,8 @@ export function attendanceByHour(dayOffset = 0) {
   );
   const buckets = new Array(18).fill(0);
   for (const r of rows) {
-    const h = new Date(r.checked_in_at).getHours();
+    const zp = zoneParts(r.checked_in_at);
+    const h = zp ? zp.h : 0;
     if (h >= 6 && h <= 23) buckets[h - 6] += 1;
   }
   return buckets.map((n, i) => ({ hour: i + 6, n }));

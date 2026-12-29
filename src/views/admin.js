@@ -200,7 +200,7 @@ export function subscriptionsPage({ user, subs, filter = '', kpis, flash }) {
                 <td>${esc(s.plan_name)}</td>
                 <td class="cell-muted">${esc(arDate(s.starts_at))}</td>
                 <td class="cell-muted">${esc(arDate(s.ends_at))}</td>
-                <td>${money(s.amount)}</td>
+                <td class="money">${money(s.amount)}</td>
                 <td>${s.status === 'نشط' ? '<span class="badge badge-ok">نشط</span>' : '<span class="badge badge-red">موقوف</span>'}</td>
               </tr>`
             )
@@ -339,7 +339,7 @@ export function paymentsPage({ user, rows, methods, kpis, flash }) {
                 (p) => `<tr>
                   <td dir="ltr" class="cell-muted">${esc(p.invoice_no)}</td>
                   <td class="cell-strong">${esc(p.member_name)}</td>
-                  <td>${money(p.amount)}</td>
+                  <td class="money">${money(p.amount)}</td>
                   <td><span class="badge badge-soft">${esc(p.method)}</span></td>
                   <td class="cell-muted">${esc(arDate(p.paid_at))}</td>
                   <td>${p.status === 'مدفوع' ? '<span class="badge badge-ok">مدفوع</span>' : '<span class="badge badge-red">مسترد</span>'}</td>
@@ -395,7 +395,7 @@ export function reportsPage({ user, kpis, revenue, signups, plans, series, metho
           <thead><tr><th>الخطة</th><th>أعضاء</th><th>القيمة</th></tr></thead>
           <tbody>
             ${plans
-              .map((p) => `<tr><td class="cell-strong">${esc(p.name)}</td><td>${num(p.n)}</td><td>${money(p.value)}</td></tr>`)
+              .map((p) => `<tr><td class="cell-strong">${esc(p.name)}</td><td>${num(p.n)}</td><td class="money">${money(p.value)}</td></tr>`)
               .join('')}
           </tbody>
         </table>
