@@ -1757,3 +1757,29 @@ html[dir="ltr"] .side-nav a { flex-direction: row; }
 }
 
 td.money, th.money, .money { white-space: nowrap; }
+
+/* layout-fix: stacked tables fit their card and collapse at tablet width */
+@media (max-width: 900px) {
+  .table-wrap { overflow: visible; }
+  table.data { border: 0; }
+  table.data thead { display: none; }
+  table.data tbody, table.data tr, table.data td { display: block; width: 100%; }
+  table.data tr { border: 1px solid var(--line, #e3e8ef); border-radius: 14px; margin-bottom: 12px; padding: 6px 12px; background: #fff; }
+  table.data td { border: 0; padding: 7px 0; display: flex; gap: 12px; align-items: center; justify-content: space-between; text-align: end; }
+  table.data td::before { content: attr(data-label); font-size: 12px; font-weight: 700; color: var(--muted, #6b7a90); text-align: start; }
+  table.data td.cell-actions { justify-content: flex-end; }
+  table.data td.cell-actions::before { content: ''; }
+  table.data tr { width: auto; }
+  table.data tr { width: auto; }
+}
+
+/* layout-fix: desktop tables fit their card instead of scrolling inside it */
+@media (min-width: 901px) {
+  .table-wrap table, .table-wrap table.data, .table-wrap table.table, .table-wrap .data { min-width: 0; width: 100%; }
+  .table-wrap table th, .table-wrap table td,
+  .table-wrap table.data th, .table-wrap table.data td,
+  .table-wrap table.table th, .table-wrap table.table td { white-space: normal; }
+  .table-wrap th.money, .table-wrap td.money, .table-wrap .money, .table-wrap .nowrap,
+  .table-wrap table.data th.money, .table-wrap table.data td.money { white-space: nowrap; }
+  .table-wrap .cell-strong, .table-wrap table.data .cell-strong { min-width: 0; }
+}
