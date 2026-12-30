@@ -1,5 +1,5 @@
 import { doc, esc, I } from './layout.js';
-import { money, num, arShortDate, clockOf } from '../format.js';
+import { money, num, arShortDate, clockOf, arCount } from '../format.js';
 
 function clock(d) {
   return clockOf(d);
@@ -125,7 +125,7 @@ export function trainerApp({ user, today, week, clients, members, kpis, flash = 
       <div class="m-row"><span>${first ? `${esc(first.name)} ${esc(clock(first.starts_at))}` : 'لا توجد حصة النهاردة'}</span><span class="m-ic">${I.list}</span></div>
       <div class="m-row"><span>${num(booked)} متدرب محجوز النهاردة</span><span class="m-ic">${I.users}</span></div>
       <div class="m-row"><span>${num(clients)} متدرب في خططك</span><span class="m-ic">${I.dumbbell}</span></div>
-      <div class="m-row"><span>${num(week.length)} حصة في جدولك</span><span class="m-ic">${I.calendar}</span></div>
+      <div class="m-row"><span>${arCount(week.length, 'حصة', 'حصتان', 'حصص', 'حصة')} في جدولك</span><span class="m-ic">${I.calendar}</span></div>
       <a class="m-btn" href="/m/trainer?act=checkin">سجّل الحضور</a>
       <div class="m-row plain" style="background:#fff;border:1px solid #e3e9f1;display:block">
         <div style="font-size:12.5px;color:#6b7a90;margin-bottom:8px">حصص النهاردة</div>

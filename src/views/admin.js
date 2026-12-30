@@ -1,7 +1,7 @@
 import { unit } from '../plural.js';
 import { adminShell, esc, I, flashBlock } from './layout.js';
 import { isEn } from '../i18n.js';
-import { money, num, cur, arDate, arShortDate, arDateTime, clockOf, tickDate, monthLabel } from '../format.js';
+import { money, num, cur, arDate, arShortDate, arDateTime, clockOf, tickDate, monthLabel, arCount } from '../format.js';
 
 // Numbers, money and ranges are isolated so bidi cannot move separators or the
 // currency run. Never put Arabic words inside these spans.
@@ -47,7 +47,7 @@ export function dashboardPage({ user, kpis, series, classes, checkins, renewals,
   const body = `${flashBlock(flash)}
   <div class="kpi-grid four">
     ${kpi('الأعضاء', num(kpis.members), `${num(kpis.activeMembers)} عضوية نشطة`)}
-    ${kpi('حضور اليوم', num(kpis.todayAttendance), `${num(kpis.classesToday)} حصة النهاردة`, 'green')}
+    ${kpi('حضور اليوم', num(kpis.todayAttendance), isEn() ? `${num(kpis.classesToday)} classes today` : `${arCount(kpis.classesToday, 'حصة', 'حصتان', 'حصص', 'حصة')} النهاردة`, 'green')}
     ${kpi('تجديد قريب', num(kpis.renewals), 'خلال 14 يوم', kpis.renewals ? 'amber' : '')}
     ${kpi('إيراد الشهر', money(kpis.revenueMonth), `النهاردة ${money(kpis.revenueToday)}`)}
   </div>
